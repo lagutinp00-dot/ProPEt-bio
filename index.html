@@ -3,335 +3,294 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Мой профиль</title>
+<title>Мой сайт</title>
 <style>
-  :root{
-    --bg:#0b0e14; --card:#131924; --accent:#5865F2; --accent2:#00d4ff;
-    --text:#e8ecf4; --muted:#8b93a7; --danger:#ff5470;
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #0b0e14;
+    color: #e6e9f0;
+    min-height: 100vh;
   }
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{
-    font-family:'Segoe UI',system-ui,sans-serif;
-    background:radial-gradient(1200px 600px at 70% -10%,rgba(88,101,242,.18),transparent),
-               radial-gradient(900px 500px at 10% 110%,rgba(0,212,255,.10),transparent),
-               var(--bg);
-    color:var(--text); min-height:100vh; padding-bottom:60px;
+  a { color: #7c8cff; text-decoration: none; }
+  .container { max-width: 720px; margin: 0 auto; padding: 24px 16px 80px; }
+
+  /* Профиль */
+  .profile { text-align: center; padding: 40px 0 24px; }
+  .avatar {
+    width: 110px; height: 110px; border-radius: 50%;
+    background: linear-gradient(135deg,#7c8cff,#b26bff);
+    margin: 0 auto 18px; display:flex; align-items:center; justify-content:center;
+    font-size: 48px; box-shadow: 0 0 40px rgba(124,140,255,.4);
   }
-  /* ---------- шапка ---------- */
-  header{
-    position:sticky; top:0; z-index:50;
-    display:flex; justify-content:space-between; align-items:center;
-    padding:14px 24px; background:rgba(11,14,20,.85); backdrop-filter:blur(10px);
-    border-bottom:1px solid rgba(255,255,255,.06);
+  .profile h1 { font-size: 28px; margin-bottom: 8px; }
+  .profile p { color: #9aa3b5; font-size: 15px; }
+
+  /* Кнопки-ссылки: захардкожены, видны всегда */
+  .links { margin-top: 30px; display: flex; flex-direction: column; gap: 14px; }
+  .btn {
+    display: flex; align-items: center; gap: 14px;
+    background: #141a26; border: 1px solid #263046; border-radius: 12px;
+    padding: 16px 20px; color: #e6e9f0; font-size: 16px;
+    transition: transform .15s, border-color .15s, box-shadow .15s;
   }
-  .brand{font-weight:700; letter-spacing:.5px}
-  #loginBtn{
-    padding:10px 18px; border:none; border-radius:10px; cursor:pointer;
-    background:var(--accent); color:#fff; font-weight:600; font-size:14px;
+  .btn:hover {
+    transform: translateY(-3px);
+    border-color: #7c8cff;
+    box-shadow: 0 0 20px rgba(124,140,255,.35);
   }
-  #loginBtn:hover{filter:brightness(1.15)}
-  #logoutBtn{
-    display:none; padding:10px 18px; border:1px solid var(--danger);
-    border-radius:10px; cursor:pointer; background:transparent; color:var(--danger); font-weight:600;
+  .btn .icon { font-size: 22px; }
+  .btn .sub { color: #9aa3b5; font-size: 13px; margin-left: auto; }
+
+  /* Посты */
+  .posts { margin-top: 48px; }
+  .posts h2 { font-size: 20px; margin-bottom: 16px; color:#c7cfe0; }
+  .post {
+    background: #141a26; border: 1px solid #263046; border-radius: 12px;
+    padding: 16px 20px; margin-bottom: 12px;
   }
-  /* ---------- профиль ---------- */
-  .profile{max-width:720px;margin:60px auto 0;text-align:center;padding:0 20px}
-  .avatar{
-    width:110px;height:110px;border-radius:50%;
-    background:linear-gradient(135deg,var(--accent),var(--accent2));
-    display:flex;align-items:center;justify-content:center;
-    font-size:44px;font-weight:800;margin:0 auto 18px;
-    box-shadow:0 0 40px rgba(88,101,242,.45);
+  .post h3 { font-size: 17px; margin-bottom: 8px; color:#aeb8f5; }
+  .post p { font-size: 14px; color: #c3cad8; white-space: pre-wrap; }
+  .post .date { font-size: 12px; color:#6b7488; margin-bottom: 6px; }
+
+  /* Кнопка входа: обычный элемент разметки, показывается ВСЕГДА */
+  .login-btn {
+    position: fixed; top: 16px; right: 16px; z-index: 100;
+    background: #5865F2; color: #fff; border: none; border-radius: 8px;
+    padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 4px 14px rgba(88,101,242,.4);
   }
-  .profile h1{font-size:30px;margin-bottom:8px}
-  .profile p{color:var(--muted);font-size:16px;line-height:1.5}
-  /* ---------- ссылки ---------- */
-  .links{max-width:520px;margin:36px auto 0;display:flex;flex-direction:column;gap:14px;padding:0 20px}
-  .link-card{
-    display:flex;align-items:center;gap:16px;
-    background:var(--card); border:1px solid rgba(255,255,255,.07);
-    border-radius:14px; padding:16px 20px; text-decoration:none; color:var(--text);
-    transition:transform .15s, box-shadow .15s, border-color .15s;
-    opacity:0; transform:translateY(12px); animation:appear .5s forwards;
+  .login-btn:hover { background: #4752c4; }
+
+  /* Админка */
+  .admin { display:none; margin-top: 48px; background:#141a26; border:1px solid #7c8cff; border-radius:12px; padding:20px; }
+  .admin.show { display:block; }
+  .admin h2 { font-size:18px; margin-bottom:12px; color:#aeb8f5; }
+  .admin input, .admin textarea {
+    width:100%; background:#0b0e14; border:1px solid #263046; border-radius:8px;
+    color:#e6e9f0; padding:10px 12px; font-size:14px; margin-bottom:10px; font-family:inherit;
   }
-  .link-card:hover{transform:translateY(-3px); border-color:var(--accent); box-shadow:0 8px 28px rgba(88,101,242,.25)}
-  .link-card .ico{font-size:26px}
-  .link-card .txt b{display:block;font-size:16px}
-  .link-card .txt span{color:var(--muted);font-size:13px}
-  @keyframes appear{to{opacity:1;transform:translateY(0)}}
-  /* ---------- посты ---------- */
-  .section{max-width:720px;margin:60px auto 0;padding:0 20px}
-  .section h2{font-size:22px;margin-bottom:18px;border-left:4px solid var(--accent);padding-left:12px}
-  .post{background:var(--card);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:18px 20px;margin-bottom:14px}
-  .post h3{font-size:18px;margin-bottom:8px;color:var(--accent2)}
-  .post .date{color:var(--muted);font-size:12px;margin-bottom:10px}
-  .post p{white-space:pre-wrap;line-height:1.55}
-  .post .del{float:right;border:none;background:transparent;color:var(--danger);cursor:pointer;font-size:15px}
-  .empty{color:var(--muted);text-align:center;padding:30px;border:1px dashed rgba(255,255,255,.12);border-radius:14px}
-  /* ---------- админка ---------- */
-  .admin{
-    display:none; max-width:720px; margin:50px auto 0; padding:22px;
-    background:linear-gradient(180deg,rgba(88,101,242,.10),transparent),var(--card);
-    border:1px solid var(--accent); border-radius:16px;
+  .admin textarea { min-height:100px; resize:vertical; }
+  .admin button {
+    background:#7c8cff; border:none; border-radius:8px; color:#0b0e14;
+    padding:10px 18px; font-size:14px; font-weight:600; cursor:pointer; margin-right:8px; margin-bottom:8px;
   }
-  .admin h2{margin-bottom:14px;font-size:20px}
-  .admin input,.admin textarea{
-    width:100%; background:#0d1220; color:var(--text); border:1px solid rgba(255,255,255,.12);
-    border-radius:10px; padding:12px 14px; margin-bottom:12px; font-size:15px; font-family:inherit;
-  }
-  .admin textarea{min-height:120px;resize:vertical}
-  .admin button.save{
-    width:100%; padding:13px; border:none; border-radius:10px; cursor:pointer;
-    background:linear-gradient(90deg,var(--accent),var(--accent2)); color:#fff; font-weight:700; font-size:15px;
-  }
-  .btnrow{display:flex;gap:10px;margin-top:14px}
-  .btnrow button{
-    flex:1; padding:11px; border-radius:10px; cursor:pointer; font-weight:600;
-    border:1px solid rgba(255,255,255,.15); background:transparent; color:var(--text);
-  }
-  .btnrow button.active{background:var(--accent);border-color:var(--accent);color:#fff}
-  #panelPosts,#panelLinks{display:none;margin-top:14px}
-  .msg{color:var(--accent2);font-size:13px;margin-top:10px;min-height:18px}
-  footer{max-width:720px;margin:70px auto 0;text-align:center;color:var(--muted);font-size:13px;padding:0 20px}
+  .admin button.ghost { background:transparent; color:#7c8cff; border:1px solid #7c8cff; }
+  .admin .status { font-size:13px; color:#9aa3b5; margin-top:6px; }
+  .post-item { border-top:1px solid #263046; padding:10px 0; display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .post-item button { margin:0; padding:6px 12px; font-size:12px; background:#ff5c5c; color:#fff; }
+  #linksEdit { width:100%; background:#0b0e14; border:1px solid #263046; border-radius:8px; color:#e6e9f0; padding:10px; font-size:13px; font-family:monospace; min-height:140px; }
+  .msg { padding:10px; border-radius:8px; margin-top:10px; font-size:13px; display:none; }
+  .msg.ok { display:block; background:#123524; color:#6ee7a0; }
+  .msg.err { display:block; background:#3a1420; color:#ff8f8f; }
 </style>
 </head>
 <body>
 
-<header>
-  <div class="brand">⚡ МОЙ ПРОФИЛЬ</div>
-  <div>
-    <button id="loginBtn" onclick="login()">Войти через Discord</button>
-    <button id="logoutBtn" onclick="logout()">Выйти</button>
-  </div>
-</header>
+<button class="login-btn" id="loginBtn" onclick="login()">Войти через Discord</button>
+<button class="login-btn" id="logoutBtn" style="display:none; background:#3a4150;" onclick="logout()">Выйти</button>
 
-<!-- ================= ПРОФИЛЬ: меняй текст тут ================= -->
-<div class="profile">
-  <div class="avatar">И</div>
-  <h1>ТВОЙ_НИК</h1>
-  <p>Короткое описание о себе: чем занимаюсь, что умею, что интересно. Отредактируй этот текст в файле index.html — там он помечен комментарием.</p>
-</div>
+<div class="container">
 
-<!-- ================= КНОПКИ-ССЫЛКИ ================= -->
-<div class="links" id="linksBox"></div>
-
-<!-- ================= ПОСТЫ ================= -->
-<div class="section">
-  <h2>Новости</h2>
-  <div id="postsBox"><div class="empty">Загрузка постов…</div></div>
-</div>
-
-<!-- ================= АДМИНКА (видна только после входа) ================= -->
-<div class="admin" id="adminBox">
-  <h2>⚙ Админ-панель</h2>
-  <div class="btnrow">
-    <button id="tabPosts" class="active" onclick="switchTab('posts')">Посты</button>
-    <button id="tabLinks" onclick="switchTab('links')">Кнопки</button>
+  <!-- ======== ПРОФИЛЬ (редактируй здесь) ======== -->
+  <div class="profile">
+    <div class="avatar">😎</div>
+    <h1>ТВОЙ_НИК</h1>
+    <p>Пара слов о себе: чем занимаешься, что умеешь</p>
   </div>
 
-  <div id="panelPosts">
+  <!-- ======== КНОПКИ (замени ТВОЙ_НИК на свои ссылки) ======== -->
+  <div class="links">
+    <a class="btn" href="https://github.com/ТВОЙ_НИК" target="_blank">
+      <span class="icon">📁</span> Моё портфолио на GitHub <span class="sub">github.com</span>
+    </a>
+    <a class="btn" href="https://discord.com/users/1072245095832752309" target="_blank">
+      <span class="icon">💬</span> Discord <span class="sub">профиль</span>
+    </a>
+    <a class="btn" href="https://t.me/ТВОЙ_НИК" target="_blank">
+      <span class="icon">✈️</span> Telegram <span class="sub">t.me/ТВОЙ_НИК</span>
+    </a>
+    <a class="btn" href="https://steamcommunity.com/id/ТВОЙ_НИК" target="_blank">
+      <span class="icon">🎮</span> Steam <span class="sub">steamcommunity.com</span>
+    </a>
+  </div>
+
+  <!-- ======== ПОСТЫ ======== -->
+  <div class="posts">
+    <h2>📌 Посты</h2>
+    <div id="postsList"><div class="post">Загрузка постов…</div></div>
+  </div>
+
+  <!-- ======== АДМИНКА ======== -->
+  <div class="admin" id="admin">
+    <h2>⚙️ Админ-панель</h2>
+
+    <h3 style="font-size:14px; margin:10px 0 8px; color:#c7cfe0;">Новый пост</h3>
     <input id="postTitle" placeholder="Заголовок поста">
     <textarea id="postText" placeholder="Текст поста"></textarea>
-    <button class="save" onclick="addPost()">Опубликовать пост</button>
-    <div class="msg" id="postMsg"></div>
+    <button onclick="publishPost()">Опубликовать</button>
+    <button class="ghost" onclick="checkConnection()">Проверить связь</button>
+
+    <h3 style="font-size:14px; margin:18px 0 8px; color:#c7cfe0;">Кнопки сайта (формат: Название | https://ссылка | эмодзи)</h3>
+    <textarea id="linksEdit"></textarea>
+    <button onclick="saveLinks()">Сохранить кнопки</button>
+
+    <h3 style="font-size:14px; margin:18px 0 8px; color:#c7cfe0;">Удаление постов</h3>
+    <div id="adminPosts"></div>
+
+    <div id="msg" class="msg"></div>
   </div>
 
-  <div id="panelLinks">
-    <p style="color:var(--muted);font-size:13px;margin-bottom:12px">
-      Формат строки: <b>Название | ссылка | эмодзи</b> — каждая кнопка на своей строке.
-    </p>
-    <textarea id="linksText" style="min-height:160px"></textarea>
-    <button class="save" onclick="saveLinks()">Сохранить кнопки</button>
-    <div class="msg" id="linkMsg"></div>
-  </div>
 </div>
 
-<footer>© <span id="year"></span> — сайт работает на GitHub Pages</footer>
-
 <script>
-/* ================== НАСТРОЙКИ (уже заполнено) ================== */
+// ===== КОНФИГ (уже заполнен) =====
 const ADMIN_ID   = "1072245095832752309";
 const CLIENT_ID  = "1581683943735038185";
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw-dVVOIAMyI5JUaCRUdalq3-h0CwZpMOSK_VT517CkF_Xt-MW7FoHNCW9w6GHN4jai/exec";
 const WRITE_KEY  = "Immortal";
+const REDIRECT_URI = location.origin + location.pathname;
 
-/* ================== ВХОД ЧЕРЕЗ DISCORD ================== */
-function login(){
-  const redirect = location.origin + location.pathname;
-  const url = "https://discord.com/oauth2/authorize?client_id=" + CLIENT_ID +
-    "&response_type=token&redirect_uri=" + encodeURIComponent(redirect) +
-    "&scope=identify";
+// ===== ВХОД ЧЕРЕЗ DISCORD =====
+function login() {
+  const url = "https://discord.com/oauth2/authorize"
+    + "?client_id=" + CLIENT_ID
+    + "&response_type=token"
+    + "&redirect_uri=" + encodeURIComponent(REDIRECT_URI)
+    + "&scope=identify";
   location.href = url;
 }
-
-function logout(){
-  localStorage.removeItem("adm");
-  applyAdmin(false);
-  history.replaceState(null,"",location.pathname);
+function logout() {
+  sessionStorage.removeItem("access_token");
+  location.href = REDIRECT_URI;
 }
 
-function checkToken(){
-  const m = location.hash.match(/access_token=([^&]+)/);
-  if(!m) return;
-  const token = m[1];
-  history.replaceState(null,"",location.pathname); // стираем токен из адресной строки
-  fetch("https://discord.com/api/users/@me",{headers:{Authorization:"Bearer "+token}})
-    .then(r=>r.json())
-    .then(u=>{
-      if(String(u.id) === ADMIN_ID){
-        localStorage.setItem("adm","1");
-        applyAdmin(true);
-      } else {
-        alert("Доступ только для владельца сайта.");
-      }
-    })
-    .catch(()=>alert("Не удалось проверить аккаунт Discord."));
-}
-
-function applyAdmin(on){
-  document.getElementById("adminBox").style.display = on ? "block" : "none";
-  document.getElementById("loginBtn").style.display = on ? "none" : "inline-block";
-  document.getElementById("logoutBtn").style.display = on ? "inline-block" : "none";
-  if(on) loadLinksForAdmin();
-}
-
-/* ================== ПОСТЫ ================== */
-function loadPosts(){
-  fetch(SCRIPT_URL+"?action=getPosts")
-    .then(r=>r.json())
-    .then(list=>{
-      const box = document.getElementById("postsBox");
-      if(!list || !list.length){ box.innerHTML = '<div class="empty">Постов пока нет</div>'; return; }
-      box.innerHTML = "";
-      const isAdmin = localStorage.getItem("adm")==="1";
-      list.slice().reverse().forEach((p,i)=>{
-        const d = document.createElement("div");
-        d.className = "post";
-        d.innerHTML = "<h3></h3><div class='date'></div><p></p>";
-        d.querySelector("h3").textContent = p.title || "";
-        d.querySelector(".date").textContent = p.date || "";
-        d.querySelector("p").textContent = p.text || "";
-        if(isAdmin){
-          const del = document.createElement("button");
-          del.className = "del"; del.textContent = "✕ удалить";
-          del.onclick = ()=>delPost(i);
-          d.prepend(del);
-        }
-        box.appendChild(d);
+// После входа Discord возвращает токен в адресной строке — забираем и стираем
+(async function handleAuth() {
+  if (location.hash.includes("access_token")) {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const token = params.get("access_token");
+    history.replaceState(null, "", REDIRECT_URI);
+    try {
+      const r = await fetch("https://discord.com/api/users/@me", {
+        headers: { Authorization: "Bearer " + token }
       });
-    })
-    .catch(()=>{
-      document.getElementById("postsBox").innerHTML =
-        '<div class="empty">Не удалось загрузить посты. Проверь SCRIPT_URL.</div>';
-    });
+      const me = await r.json();
+      if (me.id === ADMIN_ID) {
+        sessionStorage.setItem("access_token", token);
+      } else {
+        alert("Доступ только для администратора.");
+      }
+    } catch(e) { console.error(e); }
+  }
+  showAdmin();
+})();
+
+function showAdmin() {
+  const isAdmin = !!sessionStorage.getItem("access_token");
+  document.getElementById("loginBtn").style.display = isAdmin ? "none" : "";
+  document.getElementById("logoutBtn").style.display = isAdmin ? "" : "none";
+  document.getElementById("admin").classList.toggle("show", isAdmin);
+  if (isAdmin) { loadAdminData(); }
 }
 
-function addPost(){
+// ===== API К APPS SCRIPT =====
+async function api(action, payload) {
+  const r = await fetch(SCRIPT_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(Object.assign({ action, key: WRITE_KEY }, payload || {}))
+  });
+  return r.json();
+}
+
+// ===== ЗАГРУЗКА ПОСТОВ И КНОПОК =====
+async function loadPosts() {
+  try {
+    const data = await api("getPosts");
+    const list = document.getElementById("postsList");
+    if (!data.posts || data.posts.length === 0) {
+      list.innerHTML = '<div class="post">Постов пока нет.</div>';
+    } else {
+      list.innerHTML = data.posts.map(p =>
+        '<div class="post"><div class="date">' + (p.date||"") + '</div><h3>' + esc(p.title) + '</h3><p>' + esc(p.text) + '</p></div>'
+      ).join("");
+    }
+  } catch(e) {
+    document.getElementById("postsList").innerHTML =
+      '<div class="post">Не удалось загрузить посты. Проверь SCRIPT_URL и деплой.</div>';
+  }
+}
+async function loadAdminData() {
+  try {
+    const d = await api("getAdminData");
+    // кнопки из таблицы
+    const linksText = (d.links || []).map(l => l.title + " | " + l.url + " | " + (l.icon||"")).join("\n");
+    document.getElementById("linksEdit").value = linksText;
+    // посты для удаления
+    document.getElementById("adminPosts").innerHTML = (d.posts||[]).map((p,i) =>
+      '<div class="post-item"><span>' + esc(p.title) + '</span><button onclick="deletePost(' + i + ')">Удалить</button></div>'
+    ).join("");
+  } catch(e) { console.error(e); }
+}
+
+function esc(s) {
+  return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function showMsg(text, ok) {
+  const m = document.getElementById("msg");
+  m.textContent = text;
+  m.className = "msg " + (ok ? "ok" : "err");
+}
+
+async function publishPost() {
   const title = document.getElementById("postTitle").value.trim();
   const text  = document.getElementById("postText").value.trim();
-  if(!title || !text){ msg("postMsg","Заполни заголовок и текст."); return; }
-  send({action:"addPost", key:WRITE_KEY, title, text}).then(ok=>{
-    if(ok){
-      msg("postMsg","Опубликовано ✔");
+  if (!title || !text) { showMsg("Заполни заголовок и текст.", false); return; }
+  try {
+    const res = await api("addPost", { title, text });
+    if (res.ok) {
+      showMsg("Пост опубликован ✔", true);
       document.getElementById("postTitle").value = "";
       document.getElementById("postText").value = "";
-      loadPosts();
-    } else msg("postMsg","Ошибка записи в таблицу.");
+      loadPosts(); loadAdminData();
+    } else {
+      showMsg("Ошибка записи: " + (res.error || "неизвестно"), false);
+    }
+  } catch(e) {
+    showMsg("Ошибка соединения с Apps Script: " + e.message, false);
+  }
+}
+
+async function deletePost(i) {
+  if (!confirm("Удалить пост?")) return;
+  const res = await api("deletePost", { index: i });
+  if (res.ok) { loadPosts(); loadAdminData(); }
+  else showMsg("Ошибка удаления: " + (res.error||""), false);
+}
+
+async function saveLinks() {
+  const lines = document.getElementById("linksEdit").value.split("\n").filter(l => l.trim());
+  const links = lines.map(l => {
+    const [title, url, icon] = l.split("|").map(s => s.trim());
+    return { title, url, icon: icon || "🔗" };
   });
+  const res = await api("saveLinks", { links });
+  if (res.ok) showMsg("Кнопки сохранены ✔", true);
+  else showMsg("Ошибка: " + (res.error||""), false);
 }
 
-function delPost(i){
-  if(!confirm("Удалить этот пост?")) return;
-  send({action:"delPost", key:WRITE_KEY, index:i}).then(ok=>{
-    if(ok) loadPosts(); else alert("Ошибка удаления.");
-  });
+async function checkConnection() {
+  try {
+    const res = await api("ping");
+    if (res.ok) showMsg("Связь есть ✔ Ответ: " + (res.message||"ok"), true);
+    else showMsg("Ответ сервера: " + JSON.stringify(res), false);
+  } catch(e) {
+    showMsg("Нет связи с Apps Script: " + e.message, false);
+  }
 }
 
-/* ================== КНОПКИ ================== */
-const DEFAULT_LINKS =
-"GitHub (портфолио) | https://github.com/ТВОЙ_НИК | 💻\n" +
-"Discord | https://discord.com/users/1072245095832752309 | 🎮\n" +
-"Telegram | https://t.me/ТВОЙ_НИК | ✈️\n" +
-"Steam | https://steamcommunity.com/id/ТВОЙ_НИК | 🕹";
-
-function renderLinks(list){
-  const box = document.getElementById("linksBox");
-  box.innerHTML = "";
-  list.forEach((l,i)=>{
-    const a = document.createElement("a");
-    a.className = "link-card";
-    a.href = l.url; a.target = "_blank"; a.rel = "noopener";
-    a.style.animationDelay = (i*0.08)+"s";
-    a.innerHTML = "<span class='ico'></span><span class='txt'><b></b><span></span></span>";
-    a.querySelector(".ico").textContent = l.emoji || "🔗";
-    a.querySelector("b").textContent = l.name;
-    a.querySelector(".txt span").textContent = l.url;
-    box.appendChild(a);
-  });
-}
-
-function loadLinks(){
-  fetch(SCRIPT_URL+"?action=getLinks")
-    .then(r=>r.json())
-    .then(list=>{ if(list && list.length) renderLinks(list); })
-    .catch(()=>{
-      // если таблица ещё пустая — показываем кнопки по умолчанию
-      renderLinks(DEFAULT_LINKS.split("\n").map(parseLine));
-    });
-}
-
-function loadLinksForAdmin(){
-  fetch(SCRIPT_URL+"?action=getLinks")
-    .then(r=>r.json())
-    .then(list=>{
-      const arr = (list && list.length) ? list : DEFAULT_LINKS.split("\n").map(parseLine);
-      document.getElementById("linksText").value =
-        arr.map(l=>[l.name,l.url,l.emoji||"🔗"].join(" | ")).join("\n");
-    })
-    .catch(()=>{
-      document.getElementById("linksText").value = DEFAULT_LINKS;
-    });
-}
-
-function parseLine(line){
-  const parts = line.split("|").map(s=>s.trim());
-  return {name:parts[0]||"", url:parts[1]||"#", emoji:parts[2]||"🔗"};
-}
-
-function saveLinks(){
-  const raw = document.getElementById("linksText").value.split("\n").filter(s=>s.trim());
-  const list = raw.map(parseLine).filter(l=>l.name && l.url);
-  if(!list.length){ msg("linkMsg","Ни одной корректной строки."); return; }
-  send({action:"saveLinks", key:WRITE_KEY, links:list}).then(ok=>{
-    if(ok){ msg("linkMsg","Кнопки обновлены ✔"); renderLinks(list); }
-    else msg("linkMsg","Ошибка записи в таблицу.");
-  });
-}
-
-/* ================== ВСПОМОГАТЕЛЬНОЕ ================== */
-function send(payload){
-  return fetch(SCRIPT_URL,{
-    method:"POST",
-    headers:{"Content-Type":"text/plain;charset=utf-8"},
-    body:JSON.stringify(payload)
-  }).then(r=>r.json()).then(d=>d && d.ok===true).catch(()=>false);
-}
-
-function msg(id,text){ document.getElementById(id).textContent = text; }
-
-function switchTab(t){
-  document.getElementById("panelPosts").style.display = t==="posts" ? "block":"none";
-  document.getElementById("panelLinks").style.display = t==="links" ? "block":"none";
-  document.getElementById("tabPosts").className = t==="posts" ? "active":"";
-  document.getElementById("tabLinks").className = t==="links" ? "active":"";
-}
-
-/* ================== СТАРТ ================== */
-document.getElementById("year").textContent = new Date().getFullYear();
-checkToken();
-if(localStorage.getItem("adm")==="1") applyAdmin(true);
 loadPosts();
-loadLinks();
 </script>
 </body>
 </html>
