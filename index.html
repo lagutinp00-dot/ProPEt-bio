@@ -9,7 +9,7 @@
   *{box-sizing:border-box; margin:0; padding:0;}
   body{ background:radial-gradient(1200px 600px at 20% -10%, #1b2140 0%, var(--bg) 55%); color:var(--text); font-family:'Segoe UI', Roboto, Arial, sans-serif; min-height:100vh; }
   .wrap{ max-width:760px; margin:0 auto; padding:24px 16px 60px; }
-  .topbar{ position:fixed; top:12px; right:12px; z-index:220; }
+  .topbar{ position:fixed; top:12px; right:12px; z-index:50; }
   .login-btn{ background:linear-gradient(135deg,#5865F2,#4752c4); color:#fff; border:0; padding:10px 16px; border-radius:12px; font-weight:600; cursor:pointer; box-shadow:0 4px 20px rgba(88,101,242,.4); }
   .profile{ text-align:center; margin:50px 0 28px; }
   .avatar{ width:120px; height:120px; border-radius:50%; object-fit:cover; border:3px solid var(--accent); box-shadow:0 0 25px rgba(124,92,255,.5); }
@@ -28,8 +28,21 @@
   .post h3{ margin-bottom:8px; }
   .post .text{ white-space:pre-wrap; color:#cdd4e4; }
   .post .date{ color:var(--muted); font-size:12px; margin-top:10px; }
-  .post .imgs{ display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin-top:10px; }
-  .post .imgs img{ width:100%; height:150px; object-fit:cover; border-radius:8px; cursor:pointer; background:#1c2336; }
+  .post-imgs{ display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; margin-top:10px; }
+  .post-img{ width:100%; height:150px; object-fit:cover; border-radius:10px; cursor:pointer; background:#1c2336; border:1px solid var(--line); }
+  .lightbox{ position:fixed; inset:0; background:rgba(0,0,0,.88); display:none; align-items:center; justify-content:center; z-index:100; cursor:zoom-out; }
+  .lightbox.open{ display:flex; }
+  .lightbox img{ max-width:95vw; max-height:92vh; border-radius:12px; }
+  .loading{ position:fixed; inset:0; background:rgba(11,14,20,.94); display:flex; flex-direction:column; gap:16px; align-items:center; justify-content:center; z-index:90; transition:opacity .3s; }
+  .loading.hidden{ opacity:0; pointer-events:none; }
+  .spin{ width:46px; height:46px; border:4px solid #2b3350; border-top-color:var(--accent); border-radius:50%; animation:spin 1s linear infinite; }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  .errbar{ position:fixed; left:0; right:0; bottom:0; background:#2b1a20; border-top:1px solid #f87171; color:#fca5a5; padding:10px 16px; display:flex; gap:12px; align-items:center; justify-content:center; z-index:80; font-size:13px; flex-wrap:wrap; }
+  .errbar.hidden{ display:none; }
+  .phrow{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; align-items:center; }
+  .phthumb{ position:relative; width:86px; height:86px; border-radius:10px; overflow:hidden; border:1px solid #2b3350; }
+  .phthumb img{ width:100%; height:100%; object-fit:cover; }
+  .phthumb .del{ position:absolute; top:2px; right:2px; background:rgba(0,0,0,.6); border:0; color:#fff; border-radius:6px; width:20px; height:20px; cursor:pointer; font-size:11px; line-height:1; }
   .admin{ background:var(--card); border:1px solid #2b3350; border-radius:16px; padding:20px; margin-top:30px; }
   .tabs{ display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; align-items:center; }
   .tab{ padding:8px 14px; border-radius:10px; background:#1c2336; border:1px solid #2b3350; cursor:pointer; color:var(--muted); font-size:14px; }
@@ -45,33 +58,30 @@
   .msg{ margin-top:10px; font-size:13px; min-height:18px; }
   .msg.ok{ color:#4ade80; } .msg.err{ color:#f87171; }
   .hidden{ display:none; }
-  .loader{ position:fixed; inset:0; background:rgba(11,14,20,.93); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:100; transition:opacity .4s; pointer-events:none; }
-  .loader.hidden{ opacity:0; }
-  .spinner{ width:48px; height:48px; border:4px solid #2b3350; border-top-color:var(--accent); border-radius:50%; animation:spin 1s linear infinite; }
-  @keyframes spin{ to{ transform:rotate(360deg); } }
-  .loader p{ margin-top:14px; color:var(--muted); }
-  .banner{ position:fixed; bottom:0; left:0; right:0; background:#2a1b1b; border-top:1px solid #f87171; color:#f8b4b4; padding:10px 16px; display:flex; gap:12px; align-items:center; justify-content:center; font-size:14px; z-index:90; flex-wrap:wrap; }
-  .banner.hidden{ display:none; }
-  .thumbs{ display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
-  .thumbs .th{ position:relative; width:72px; height:72px; }
-  .thumbs .th img{ width:100%; height:100%; object-fit:cover; border-radius:8px; }
-  .thumbs .th button{ position:absolute; top:-6px; right:-6px; background:#f87171; color:#fff; border:0; border-radius:50%; width:20px; height:20px; cursor:pointer; font-size:12px; line-height:1; }
-  .lightbox{ position:fixed; inset:0; background:rgba(0,0,0,.85); display:flex; align-items:center; justify-content:center; z-index:300; cursor:zoom-out; }
-  .lightbox img{ max-width:95%; max-height:95%; border-radius:10px; }
-  .lightbox.hidden{ display:none; }
 </style>
 </head>
 <body>
-<div id="loader" class="loader"><div class="spinner"></div><p>Загрузка…</p></div>
+
+<div id="loading" class="loading">
+  <div class="spin"></div>
+  <div class="bio">Загрузка…</div>
+</div>
+
+<div id="errbar" class="errbar hidden">
+  <span id="errText"></span>
+  <button class="btn small" id="retryBtn">Повторить</button>
+</div>
+
 <div class="topbar">
   <button id="loginBtn" class="login-btn">Войти через Discord</button>
 </div>
+
 <div class="wrap">
   <header class="profile">
     <img id="avatar" class="avatar hidden" alt="аватар">
     <div id="avatarFb" class="avatar-fb">?</div>
-    <h1 class="name" id="nameEl">ТВОЙ_НИК</h1>
-    <p class="bio" id="bioEl">Коротко о себе</p>
+    <h1 class="name" id="nameEl">—</h1>
+    <p class="bio" id="bioEl"></p>
   </header>
 
   <div class="links" id="linksBox"></div>
@@ -97,12 +107,12 @@
       <input id="postTitle" placeholder="Заголовок поста">
       <label>Текст</label>
       <textarea id="postText" placeholder="Текст поста"></textarea>
-      <label>Фотографии (до 3 шт.)</label>
       <div class="row">
-        <button class="btn secondary small" id="postFileBtn">Папка</button>
-        <input type="file" id="postFile" accept="image/*" multiple class="hidden">
+        <button class="btn secondary small" id="photoBtn">Папка</button>
+        <input type="file" id="photoFile" accept="image/*" multiple class="hidden">
+        <span class="bio" style="margin:0" id="photoInfo">Фотографии: 0/3</span>
       </div>
-      <div id="postThumbs" class="thumbs"></div>
+      <div class="phrow" id="photoPrev"></div>
       <button class="btn" id="addPostBtn">Опубликовать</button>
       <div class="msg" id="postMsg"></div>
       <div id="adminPosts"></div>
@@ -135,32 +145,25 @@
     </div>
   </section>
 </div>
-<div id="banner" class="banner hidden"><span id="bannerText"></span><button class="btn small" id="bannerRetry">Повторить</button></div>
-<div id="lightbox" class="lightbox hidden"><img id="lightboxImg" alt=""></div>
 
 <script>
-// ====== КОНСТАНТЫ (уже заполнены) ======
+// ====== КОНСТАНТЫ ======
 const ADMIN_ID  = "1072245095832752309";
 const CLIENT_ID = "1581683943735038185";
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw-dVVOIAMyI5JUaCRUdalq3-h0CwZpMOSK_VT517CkF_Xt-MW7FoHNCW9w6GHN4jai/exec";
 const WRITE_KEY = "Immortal";
 
-const DEFAULT_LINKS = [
-  {label:"GitHub",   url:"https://github.com/ТВОЙ_НИК", icon:"github"},
-  {label:"Discord",  url:"https://discord.com/users/1072245095832752309", icon:"discord"},
-  {label:"Telegram", url:"https://t.me/ТВОЙ_НИК", icon:"telegram"},
-  {label:"Steam",    url:"https://steamcommunity.com/id/ТВОЙ_НИК", icon:"steam"}
-];
-
+// Заготовленных кнопок больше НЕТ. Сайт показывает только то, что лежит в таблице.
 const ICONS = {
   github: '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="#e8ecf4"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>',
   discord: '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="#5865F2"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>',
-  telegram: '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="#2AABEE"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>'
+  telegram: '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="#2AABEE"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>',
+  steam: '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="#e8ecf4"><path d="M12 0C5.4 0 .1 5.1 0 11.6l6.4 2.6c.5-.4 1.2-.6 2-.6h.2l2.8-4.1v-.1c0-2.1 1.7-3.8 3.8-3.8s3.8 1.7 3.8 3.8-1.7 3.8-3.8 3.8h-.1l-4 2.9v.2c0 1.6-1.3 2.9-2.9 2.9-1.4 0-2.6-1-2.8-2.4L.6 15.9C2 20.6 6.6 24 12 24c6.6 0 12-5.4 12-12S18.6 0 12 0zM7 17.1l-1.5-.6c.3.6 1 1 1.7 1 1 0 1.9-.9 1.9-1.9s-.9-1.9-1.9-1.9c-.4 0-.8.1-1.1.4l1.5.6c.7.3 1 1.1.7 1.7-.4.9-1.1 1-1.3.7zm8.2-10.3c-1.4 0-2.5 1.1-2.5 2.5s1.1 2.5 2.5 2.5 2.5-1.1 2.5-2.5-1.1-2.5-2.5-2.5zm0 4.2c-1 0-1.7-.8-1.7-1.7s.8-1.7 1.7-1.7 1.7.8 1.7 1.7-.7 1.7-1.7 1.7z"/></svg>'
 };
 
-let S = { settings:{}, links:null, posts:[], isAdmin:false, editLinks:[], editProfile:{}, linksDirty:false };
-let firstLoadDone = false;
-let postImgs = [];
+let S = { settings:{}, links:[], posts:[], isAdmin:false, editLinks:[], editProfile:{}, loaded:false, failed:false, failMsg:'' };
+let mediaCache = {}, linksDirty = false, pendingPhotos = [];
+
 const $ = function(id){ return document.getElementById(id); };
 
 function esc(s){
@@ -169,6 +172,13 @@ function esc(s){
   return d.innerHTML;
 }
 
+function msg(id, text, ok){
+  const el = $(id);
+  el.textContent = text;
+  el.className = 'msg ' + (ok ? 'ok' : 'err');
+}
+
+// ---------- API ----------
 async function api(payload){
   try{
     const r = await fetch(SCRIPT_URL, {
@@ -182,6 +192,85 @@ async function api(payload){
   }catch(e){ return {ok:false, error:'Сеть/скрипт недоступны: ' + e.message}; }
 }
 
+// Чтение данных: сначала GET ?action=getData, если не вышло — POST {action:'getData'}.
+// Ответ нормализуем на месте, чтобы работать с любым вариантом скрипта без его правки.
+async function fetchGetData(){
+  let j = null;
+  try{
+    const r = await fetch(SCRIPT_URL + '?action=getData', {cache:'no-store'});
+    j = await r.json();
+  }catch(e){ j = null; }
+  if (!j || !j.ok){
+    try{
+      const r2 = await fetch(SCRIPT_URL, {
+        method:'POST',
+        headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body: JSON.stringify({action:'getData'})
+      });
+      j = await r2.json();
+    }catch(e2){ j = j || {ok:false, error:e2.message}; }
+  }
+  return j;
+}
+
+function normLinks(arr){
+  return (arr || []).map(function(l){
+    l = l || {};
+    return {
+      label: String(l.label || l.name || '').trim(),
+      url:   String(l.url   || l.link || '').trim(),
+      icon:  String(l.icon  || l.ico  || '')
+    };
+  }).filter(function(l){ return l.label && l.url; });
+}
+
+function normPosts(arr){
+  return (arr || []).map(function(p){
+    p = p || {};
+    let imgs = p.imgs;
+    if (!Array.isArray(imgs)) imgs = [p.img1, p.img2, p.img3];
+    imgs = (imgs || []).filter(Boolean);
+    return { id:p.id, title:p.title || '', text:p.text || '', date:p.date || '', imgs:imgs };
+  });
+}
+
+function showErr(t){ $('errText').textContent = t; $('errbar').classList.remove('hidden'); }
+function hideErr(){ $('errbar').classList.add('hidden'); }
+
+async function loadData(){
+  if (!S.loaded) $('loading').classList.remove('hidden');
+  let j = null;
+  try{ j = await fetchGetData(); }catch(e){ j = {ok:false, error:e.message}; }
+
+  if (j && j.ok){
+    S.settings = j.settings || {};
+    S.links = normLinks(j.links || []);
+    S.posts = normPosts(j.posts || []);
+    S.loaded = true;
+    S.failed = false;
+    hideErr();
+  } else {
+    S.failed = true;
+    S.failMsg = (j && j.error) ? j.error : 'нет ответа';
+  }
+
+  $('loading').classList.add('hidden');
+  render();
+
+  if (S.isAdmin){
+    fillProfileForm();
+    if (!linksDirty) fillLinkEditor();
+    renderAdminPosts();
+  }
+
+  if (S.failed){
+    showErr(S.loaded
+      ? 'Обновление данных не удалось: ' + S.failMsg
+      : 'Не удалось загрузить данные с сервера: ' + S.failMsg);
+  }
+}
+
+// ---------- Иконки ----------
 function iconHTML(ic){
   const s = (ic || '').trim();
   const k = s.toLowerCase();
@@ -191,165 +280,83 @@ function iconHTML(ic){
   return '';
 }
 
-// ---------- Экран загрузки и плашка ----------
-function showLoader(v){ $('loader').classList.toggle('hidden', !v); }
-function showBanner(text){
-  $('bannerText').textContent = text;
-  $('banner').classList.remove('hidden');
-}
-function hideBanner(){ $('banner').classList.add('hidden'); }
-
-// ---------- Лайтбокс ----------
-function openLightbox(src){ $('lightboxImg').src = src; $('lightbox').classList.remove('hidden'); }
-$('lightbox').addEventListener('click', function(){ $('lightboxImg').src=''; $('lightbox').classList.add('hidden'); });
-
-// ---------- Ленивая загрузка фото ----------
-let mediaObserver = null;
-function setupLazy(){
-  if (!mediaObserver){
-    mediaObserver = new IntersectionObserver(function(entries){
-      entries.forEach(function(en){
-        if (en.isIntersecting){
-          const img = en.target;
-          mediaObserver.unobserve(img);
-          loadMedia(img.dataset.mid, img);
-        }
-      });
-    }, {rootMargin:'250px'});
-  }
-  document.querySelectorAll('img.pimg:not([src])').forEach(function(img){ mediaObserver.observe(img); });
-}
-
-async function loadMedia(mid, img){
-  if (!mid) { img.style.display = 'none'; return; }
+// ---------- Фото постов ----------
+async function fetchMedia(id){
+  if (mediaCache[id]) return mediaCache[id];
+  let d = '';
   try{
-    const r = await fetch(SCRIPT_URL + '?action=getMedia&id=' + encodeURIComponent(mid), {cache:'no-store'});
+    const r = await fetch(SCRIPT_URL + '?action=getMedia&id=' + encodeURIComponent(id), {cache:'no-store'});
     const j = await r.json();
-    if (j.ok && j.data) img.src = j.data;
-    else img.style.display = 'none';
-  }catch(e){ img.style.display = 'none'; }
+    if (j && j.ok){
+      d = j.data || (Array.isArray(j.chunks) ? j.chunks.join('') : '') || j.media || '';
+    }
+  }catch(e){}
+  if (d) mediaCache[id] = d;
+  return d;
 }
 
+function loadMediaImg(el){
+  const id = el.getAttribute('data-mid');
+  if (!id) return;
+  fetchMedia(id).then(function(d){
+    if (d){ el.src = d; el.removeAttribute('data-mid'); el.onclick = function(){ openLb(d); }; }
+  });
+}
+
+function setupLazy(container){
+  const imgs = container.querySelectorAll('img[data-mid]');
+  if (!('IntersectionObserver' in window)){ imgs.forEach(loadMediaImg); return; }
+  const io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting){ loadMediaImg(e.target); io.unobserve(e.target); }
+    });
+  }, {rootMargin:'250px'});
+  imgs.forEach(function(i){ io.observe(i); });
+}
+
+function postImgsHtml(p){
+  return p.imgs.map(function(m){
+    if (/^data:/.test(m)){
+      return '<img class="post-img" src="' + esc(m) + '" onclick="openLb(this.src)">';
+    }
+    return '<img class="post-img" data-mid="' + esc(m) + '">';
+  }).join('');
+}
+
+// ---------- Рендер ----------
 function render(){
   const st = S.settings || {};
-  $('nameEl').textContent = st.name || 'ТВОЙ_НИК';
-  $('bioEl').textContent = st.bio || 'Коротко о себе';
+  $('nameEl').textContent = st.name || '—';
+  $('bioEl').textContent = st.bio || '';
   const av = $('avatar');
   if (st.avatar){ av.src = st.avatar; av.classList.remove('hidden'); $('avatarFb').classList.add('hidden'); }
   else { av.classList.add('hidden'); $('avatarFb').classList.remove('hidden'); }
 
-  const links = (S.links !== null && S.links.length) ? S.links : (S.links !== null ? [] : DEFAULT_LINKS);
-  $('linksBox').innerHTML = links.map(function(l){
-    return '<a class="link-card" href="' + esc(l.url) + '" target="_blank" rel="noopener">' +
-           '<span class="link-icon">' + iconHTML(l.icon) + '</span><span>' + esc(l.label) + '</span></a>';
-  }).join('');
+  const box = $('linksBox');
+  if (S.links.length){
+    box.innerHTML = S.links.map(function(l){
+      return '<a class="link-card" href="' + esc(l.url) + '" target="_blank" rel="noopener">' +
+             '<span class="link-icon">' + iconHTML(l.icon) + '</span><span>' + esc(l.label) + '</span></a>';
+    }).join('');
+  } else {
+    box.innerHTML = '<p class="bio" style="grid-column:1/-1">Кнопки пока не добавлены…</p>';
+  }
 
   $('postsBox').innerHTML = S.posts.length ? S.posts.map(function(p){
     let d = '';
     try{ d = new Date(p.date).toLocaleString('ru-RU'); }catch(e){ d = p.date || ''; }
-    let imgs = '';
-    if (p.imgs && p.imgs.length){
-      imgs = '<div class="imgs">' + p.imgs.map(function(m){
-        return '<img class="pimg" data-mid="' + esc(m) + '" alt="фото">';
-      }).join('') + '</div>';
-    }
-    return '<div class="post"><h3>' + esc(p.title) + '</h3><div class="text">' + esc(p.text) + '</div>' + imgs +
-           '<div class="date">' + esc(d) + '</div></div>';
+    const ih = p.imgs.length ? '<div class="post-imgs">' + postImgsHtml(p) + '</div>' : '';
+    return '<div class="post"><h3>' + esc(p.title) + '</h3><div class="text">' + esc(p.text) +
+           '</div>' + ih + '<div class="date">' + esc(d) + '</div></div>';
   }).join('') : '<p class="bio">Пока пусто…</p>';
-  setupLazy();
+
+  setupLazy($('postsBox'));
 }
 
-async function loadData(){
-  hideBanner();
-  try{
-    const r = await fetch(SCRIPT_URL + '?action=getData', {cache:'no-store'});
-    const j = await r.json();
-    if (j.ok){
-      S.settings = j.settings || {};
-      S.links = j.linksSaved ? (j.links || []) : null;
-      S.posts = (j.posts || []).map(function(p){ return {id:p.id, title:p.title, text:p.text, date:p.date, imgs:p.imgs||[]}; });
-      firstLoadDone = true;
-      hideBanner();
-    } else {
-      showBanner('Сервер ответил с ошибкой: ' + (j.error || '?'));
-    }
-  }catch(e){
-    if (!firstLoadDone){
-      showBanner('Не удалось загрузить данные с сервера — ' + (e.message || 'сеть недоступна'));
-    } else {
-      showBanner('Обновление данных не удалось: ' + (e.message || '?'));
-    }
-  }
-  showLoader(false);
-  render();
-  if (S.isAdmin){ fillProfileForm(); fillLinkEditor(); renderAdminPosts(); }
-}
-
-// ---------- Сжатие картинок ----------
-function compressImage(file, maxSide, maxChars, cb){
-  const reader = new FileReader();
-  reader.onload = function(e){
-    const img = new Image();
-    img.onload = function(){
-      let side = maxSide, out = '';
-      while (true){
-        let w = img.width, h = img.height;
-        const k = Math.min(1, side / Math.max(w, h));
-        w = Math.round(w*k); h = Math.round(h*k);
-        const c = document.createElement('canvas');
-        c.width = w; c.height = h;
-        c.getContext('2d').drawImage(img, 0, 0, w, h);
-        out = c.toDataURL('image/png');
-        if (out.length > maxChars) out = c.toDataURL('image/jpeg', 0.85);
-        let q = 0.85;
-        while (out.length > maxChars && q > 0.4){ q -= 0.1; out = c.toDataURL('image/jpeg', q); }
-        if (out.length <= maxChars || side <= 64) break;
-        side = Math.round(side * 0.75);
-      }
-      cb(out);
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-function compressPost(file, cb){
-  const reader = new FileReader();
-  reader.onload = function(e){
-    const img = new Image();
-    img.onload = function(){
-      let w = img.width, h = img.height;
-      const k = Math.min(1, 1600 / Math.max(w, h));
-      w = Math.round(w*k); h = Math.round(h*k);
-      const c = document.createElement('canvas');
-      c.width = w; c.height = h;
-      c.getContext('2d').drawImage(img, 0, 0, w, h);
-      let q = 0.9;
-      let out = c.toDataURL('image/jpeg', q);
-      const LIMIT = 39 * 45000;
-      while (out.length > LIMIT && q > 0.45){ q -= 0.1; out = c.toDataURL('image/jpeg', q); }
-      if (out.length > LIMIT){
-        let side = 1400;
-        while (out.length > LIMIT && side > 500){
-          const w2 = Math.round(w * side / 1600), h2 = Math.round(h * side / 1600);
-          const c2 = document.createElement('canvas');
-          c2.width = w2; c2.height = h2;
-          c2.getContext('2d').drawImage(img, 0, 0, w2, h2);
-          out = c2.toDataURL('image/jpeg', 0.8);
-          side -= 200;
-        }
-      }
-      cb(out);
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-function msg(id, text, ok){
-  const el = $(id);
-  el.textContent = text;
-  el.className = 'msg ' + (ok ? 'ok' : 'err');
+function openLb(src){
+  const lb = $('lightbox');
+  lb.innerHTML = '<img src="' + src + '">';
+  lb.classList.add('open');
 }
 
 // ---------- Discord OAuth ----------
@@ -357,7 +364,11 @@ function refreshAuth(){
   S.isAdmin = sessionStorage.getItem('isAdmin') === '1';
   $('loginBtn').classList.toggle('hidden', S.isAdmin);
   $('adminPanel').classList.toggle('hidden', !S.isAdmin);
-  if (S.isAdmin){ fillProfileForm(); fillLinkEditor(); renderAdminPosts(); }
+  if (S.isAdmin){
+    fillProfileForm();
+    fillLinkEditor();
+    renderAdminPosts();
+  }
 }
 
 async function checkToken(token){
@@ -370,15 +381,58 @@ async function checkToken(token){
   refreshAuth();
 }
 
+// ---------- Сжатие картинок ----------
+function compressImage(file, maxSide, useJpeg, cb){
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const img = new Image();
+    img.onload = function(){
+      let w = img.width, h = img.height;
+      const k = Math.min(1, maxSide / Math.max(w, h));
+      w = Math.round(w * k); h = Math.round(h * k);
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      if (useJpeg){ ctx.fillStyle = '#111'; ctx.fillRect(0,0,w,h); }
+      ctx.drawImage(img, 0, 0, w, h);
+      let out;
+      if (useJpeg) out = c.toDataURL('image/jpeg', 0.9);
+      else { out = c.toDataURL('image/png'); if (out.length > 180000) out = c.toDataURL('image/jpeg', 0.9); }
+      cb(out);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
 // ---------- Админ: посты ----------
+function renderPhotoPrev(){
+  $('photoInfo').textContent = 'Фотографии: ' + pendingPhotos.length + '/3';
+  const box = $('photoPrev');
+  box.innerHTML = '';
+  pendingPhotos.forEach(function(u, i){
+    const w = document.createElement('div');
+    w.className = 'phthumb';
+    const im = document.createElement('img'); im.src = u;
+    const x = document.createElement('button'); x.className = 'del'; x.textContent = '×';
+    x.onclick = function(){ pendingPhotos.splice(i,1); renderPhotoPrev(); };
+    w.appendChild(im); w.appendChild(x);
+    box.appendChild(w);
+  });
+}
+
 function renderAdminPosts(){
   const box = $('adminPosts');
   box.innerHTML = '';
+  if (!S.posts.length){
+    const p = document.createElement('p'); p.className = 'bio'; p.textContent = 'Постов нет.';
+    box.appendChild(p); return;
+  }
   S.posts.forEach(function(p){
     const d = document.createElement('div');
     d.className = 'post';
     const h = document.createElement('h3');
-    h.textContent = p.title + (p.imgs && p.imgs.length ? '  (' + p.imgs.length + ' фото)' : '');
+    h.textContent = p.title + (p.imgs.length ? '  ·  📷 ' + p.imgs.length : '');
     d.appendChild(h);
     const b = document.createElement('button');
     b.className = 'btn secondary small';
@@ -392,54 +446,44 @@ function renderAdminPosts(){
   });
 }
 
-function renderThumbs(){
-  const box = $('postThumbs');
-  box.innerHTML = '';
-  postImgs.forEach(function(u, i){
-    const th = document.createElement('div');
-    th.className = 'th';
-    const im = document.createElement('img');
-    im.src = u;
-    const b = document.createElement('button');
-    b.textContent = '×';
-    b.onclick = function(){ postImgs.splice(i,1); renderThumbs(); };
-    th.appendChild(im); th.appendChild(b);
-    box.appendChild(th);
-  });
-}
-
 // ---------- Админ: кнопки ----------
 function makeLinkRow(l, i){
   const row = document.createElement('div');
   row.className = 'row';
   const lab = document.createElement('input'); lab.placeholder = 'Название'; lab.value = l.label;
   const url = document.createElement('input'); url.placeholder = 'https://...'; url.value = l.url;
-  const ico = document.createElement('input'); ico.placeholder = 'иконка'; ico.value = l.icon;
+  const ico = document.createElement('input'); ico.placeholder = 'иконка'; ico.value = (l.icon && l.icon.indexOf('data:') === 0) ? '(загружено)' : l.icon;
   const prev = document.createElement('span'); prev.className = 'iconprev'; prev.innerHTML = iconHTML(l.icon);
   const fb = document.createElement('button'); fb.className = 'btn secondary small'; fb.textContent = 'Папка';
   const fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.className = 'hidden';
   const del = document.createElement('button'); del.className = 'btn secondary small'; del.textContent = 'X';
-  lab.oninput = function(){ S.linksDirty = true; S.editLinks[i].label = lab.value; };
-  url.oninput = function(){ S.linksDirty = true; S.editLinks[i].url = url.value; };
-  ico.oninput = function(){ S.linksDirty = true; S.editLinks[i].icon = ico.value; prev.innerHTML = iconHTML(ico.value); };
+  lab.oninput = function(){ S.editLinks[i].label = lab.value; linksDirty = true; };
+  url.oninput = function(){ S.editLinks[i].url = url.value; linksDirty = true; };
+  ico.oninput = function(){ S.editLinks[i].icon = ico.value; prev.innerHTML = iconHTML(ico.value); linksDirty = true; };
   fb.onclick = function(){ fi.click(); };
   fi.onchange = function(){
-    if (fi.files[0]) compressImage(fi.files[0], 128, 18000, function(u){ S.linksDirty = true; S.editLinks[i].icon = u; ico.value = '(загружено)'; prev.innerHTML = iconHTML(u); });
+    if (fi.files[0]) compressImage(fi.files[0], 128, false, function(u){
+      S.editLinks[i].icon = u; ico.value = '(загружено)'; prev.innerHTML = iconHTML(u); linksDirty = true;
+    });
     fi.value = '';
   };
-  del.onclick = function(){ S.linksDirty = true; S.editLinks.splice(i,1); fillLinkEditor(); };
+  del.onclick = function(){ S.editLinks.splice(i,1); linksDirty = true; fillLinkEditor(); };
   row.appendChild(lab); row.appendChild(url); row.appendChild(ico);
   row.appendChild(fb); row.appendChild(fi); row.appendChild(prev); row.appendChild(del);
   return row;
 }
 
-function fillLinkEditor(){
-  if (!S.linksDirty){
-    const cur = (S.links !== null) ? S.links : DEFAULT_LINKS;
-    S.editLinks = cur.map(function(l){ return {label:l.label, url:l.url, icon:l.icon}; });
+function fillLinkEditor(force){
+  if (force || !S.editLinks.length){
+    S.editLinks = S.links.map(function(l){ return {label:l.label, url:l.url, icon:l.icon}; });
+    linksDirty = false;
   }
   const box = $('linksEditor');
   box.innerHTML = '';
+  if (!S.editLinks.length){
+    const p = document.createElement('p'); p.className = 'bio'; p.textContent = 'Кнопок пока нет — добавь первую.';
+    box.appendChild(p);
+  }
   S.editLinks.forEach(function(l,i){ box.appendChild(makeLinkRow(l,i)); });
 }
 
@@ -452,6 +496,7 @@ function fillProfileForm(){
   if (st.avatar) $('avatarPrev').innerHTML = iconHTML(st.avatar);
 }
 
+// ---------- Привязка админки ----------
 function bindAdmin(){
   document.querySelectorAll('.tab[data-tab]').forEach(function(t){
     t.onclick = function(){
@@ -469,53 +514,57 @@ function bindAdmin(){
 
   $('logoutBtn').onclick = function(){
     sessionStorage.removeItem('isAdmin');
-    S.editProfile = null; S.editLinks = []; S.linksDirty = false;
+    S.editProfile = null; S.editLinks = []; linksDirty = false;
     refreshAuth();
   };
 
-  $('postFileBtn').onclick = function(){ $('postFile').click(); };
-  $('postFile').onchange = function(e){
-    const files = Array.prototype.slice.call(e.target.files);
-    const free = 3 - postImgs.length;
-    files.slice(0, free).forEach(function(f, idx){
-      compressPost(f, function(u){
-        postImgs.push(u); renderThumbs();
-        if (idx === files.slice(0, free).length - 1) msg('postMsg','Фото готовы — жми «Опубликовать»', true);
-      });
-    });
-    if (files.length > free) msg('postMsg', 'Можно не больше 3 фото — лишние пропущены', false);
+  $('photoBtn').onclick = function(){ $('photoFile').click(); };
+  $('photoFile').onchange = function(e){
+    const files = Array.from(e.target.files || []);
     e.target.value = '';
+    files.forEach(function(f){
+      if (pendingPhotos.length >= 3) return;
+      compressImage(f, 1600, true, function(u){ pendingPhotos.push(u); renderPhotoPrev(); });
+    });
   };
 
   $('addPostBtn').onclick = async function(){
     const title = $('postTitle').value.trim(), text = $('postText').value.trim();
     if (!title || !text) return msg('postMsg','Заполни заголовок и текст', false);
-    const btn = $('addPostBtn');
-    btn.disabled = true;
-    msg('postMsg', postImgs.length ? 'Публикую (загрузка фото)…' : 'Публикую…', true);
-    const j = await api({action:'addPost', key:WRITE_KEY, title:title, text:text, imgs:postImgs});
-    btn.disabled = false;
+    msg('postMsg', pendingPhotos.length ? 'Публикую (с фото)…' : 'Публикую…', true);
+    const j = await api({action:'addPost', key:WRITE_KEY, title:title, text:text, imgs:pendingPhotos});
     msg('postMsg', j.ok ? 'Опубликовано!' : ('Ошибка: ' + (j.error || '?')), j.ok);
     if (j.ok){
       $('postTitle').value = ''; $('postText').value = '';
-      postImgs = []; renderThumbs();
+      pendingPhotos = []; renderPhotoPrev();
       loadData();
     }
   };
 
-  $('addLinkBtn').onclick = function(){ S.linksDirty = true; S.editLinks.push({label:'',url:'',icon:''}); fillLinkEditor(); };
+  $('addLinkBtn').onclick = function(){
+    if (!S.editLinks.length) fillLinkEditor();
+    S.editLinks.push({label:'',url:'',icon:''});
+    linksDirty = true;
+    fillLinkEditor();
+  };
 
   $('saveLinksBtn').onclick = async function(){
     const clean = S.editLinks.filter(function(l){ return l.label && l.url; });
     const j = await api({action:'setLinks', key:WRITE_KEY, links:clean});
     msg('linksMsg', j.ok ? 'Сохранено!' : ('Ошибка: ' + (j.error || '?')), j.ok);
-    if (j.ok){ S.linksDirty = false; loadData(); }
+    if (j.ok){
+      S.links = clean;
+      linksDirty = false;
+      fillLinkEditor(true);
+      loadData();
+    }
   };
 
   $('avatarFileBtn').onclick = function(){ $('avatarFile').click(); };
   $('avatarFile').onchange = function(e){
     const f = e.target.files[0];
-    if (f) compressImage(f, 256, 42000, function(u){
+    if (f) compressImage(f, 256, false, function(u){
+      if (!S.editProfile) S.editProfile = {};
       S.editProfile.avatar = u;
       $('profAvatar').value = '';
       $('avatarPrev').innerHTML = iconHTML(u);
@@ -525,10 +574,15 @@ function bindAdmin(){
   };
   $('profAvatar').oninput = function(){
     const v = $('profAvatar').value.trim();
-    if (v){ S.editProfile.avatar = v; $('avatarPrev').innerHTML = iconHTML(v); }
+    if (v){
+      if (!S.editProfile) S.editProfile = {};
+      S.editProfile.avatar = v;
+      $('avatarPrev').innerHTML = iconHTML(v);
+    }
   };
 
   $('saveProfileBtn').onclick = async function(){
+    if (!S.editProfile) S.editProfile = {};
     S.editProfile.name = $('profName').value;
     S.editProfile.bio = $('profBio').value;
     const j = await api({action:'setSettings', key:WRITE_KEY, settings:S.editProfile});
@@ -536,17 +590,15 @@ function bindAdmin(){
     if (j.ok) loadData();
   };
 
-  $('bannerRetry').onclick = function(){ loadData(); };
-
-  document.addEventListener('click', function(ev){
-    const t = ev.target;
-    if (t && t.classList && t.classList.contains('pimg') && t.src){
-      openLightbox(t.src);
-    }
-  });
+  $('retryBtn').onclick = function(){ loadData(); };
 }
 
 window.addEventListener('DOMContentLoaded', function(){
+  const lb = document.createElement('div');
+  lb.id = 'lightbox'; lb.className = 'lightbox';
+  lb.onclick = function(){ lb.classList.remove('open'); };
+  document.body.appendChild(lb);
+
   bindAdmin();
   const m = location.hash.match(/access_token=([^&]+)/);
   if (m) checkToken(decodeURIComponent(m[1]));
