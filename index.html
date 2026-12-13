@@ -54,8 +54,9 @@
   @keyframes sp{ to{ transform:rotate(360deg); } }
 
   /* ====== Анонимные вопросы ====== */
-  .qbox{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:24px; }
-  .qcounter{ font-size:12px; color:var(--muted); }
+  .qbox{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; }
+  .qbox .qrow{ display:flex; gap:10px; align-items:flex-start; }
+  .qbox .qrow button{ flex:none; }
 
   /* ====== Фото: превью в форме и лайтбокс ====== */
   .phthumbs{ display:flex; gap:10px; flex-wrap:wrap; margin-top:4px; margin-bottom:8px; }
@@ -92,13 +93,12 @@
   <section>
     <h2>Анонимные вопросы</h2>
     <div class="qbox">
-      <p class="bio" style="margin-bottom:10px">Спроси что угодно — анонимно. Один вопрос в день.</p>
-      <textarea id="qText" maxlength="500" placeholder="Ваш вопрос…"></textarea>
-      <div class="row">
-        <button class="btn" id="askBtn">Отправить</button>
-        <span class="qcounter" id="qCounter"></span>
+      <p class="bio" style="margin-bottom:10px">Вопрос придёт владельцу сайта анонимно. Один вопрос в день.</p>
+      <textarea id="qText" maxlength="500" placeholder="Задай вопрос — до 500 символов"></textarea>
+      <div class="qrow">
+        <button class="btn" id="qSend">Отправить</button>
+        <span class="msg" id="qMsg" style="margin:0"></span>
       </div>
-      <div class="msg" id="qMsg"></div>
     </div>
   </section>
 
@@ -211,12 +211,31 @@ function iconHTML(ic){
 }
 
 // ---------- Экран загрузки ----------
-function bootDone(ok){
+function bootDone(){
   if (booted) return;
   booted = true;
   const l = $('loading');
-  if (ok){ l.classList.add('hide'); setTimeout(function(){ l.remove(); }, 500); }
-  else { l.remove(); }
+  l.classList.add('hide');
+  setTimeout(function(){ if (l.parentNode) l.remove(); }, 500);
+}
+
+// ---------- Анонимный ID гостя (cookie + localStorage) ----------
+function getAnonId(){
+  const COOKIE = 'qa_uid_v2';
+  let id = '';
+  const m = document.cookie.match(new RegExp('(?:^|;\\s*)' + COOKIE + '=([^;]+)'));
+  if (m) id = decodeURIComponent(m[1]);
+  if (!id){
+    try{ id = localStorage.getItem(COOKIE) || ''; }catch(e){}
+  }
+  if (!id){
+    id = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+  }
+  try{ if (localStorage.getItem(COOKIE) !== id) localStorage.setItem(COOKIE, id); }catch(e){}
+  if (!m) document.cookie = COOKIE + '=' + encodeURIComponent(id) + ';max-age=31536000;path=/;SameSite=Lax';
+  return id;
 }
 
 // ---------- Ленивая подгрузка фото ----------
@@ -294,7 +313,7 @@ async function loadData(){
       ok = true;
     }
   }catch(e){}
-  bootDone(ok);
+  bootDone();
   render();
   if (S.isAdmin) { fillProfileForm(); fillLinkEditor(); renderAdminPosts(); }
 }
@@ -385,33 +404,23 @@ function msg(id, text, ok){
 }
 
 // ---------- Анонимные вопросы ----------
-function getAnonId(){
-  let id = localStorage.getItem('anonId');
-  if (!id){
-    id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2,10);
-    localStorage.setItem('anonId', id);
-  }
-  return id;
-}
-
-function bindAsk(){
-  $('qText').oninput = function(){
-    $('qCounter').textContent = (500 - $('qText').value.length) + ' симв. осталось';
-  };
-  $('askBtn').onclick = async function(){
+function bindQuestions(){
+  $('qSend').onclick = async function(){
     const text = $('qText').value.trim();
-    if (!text) return msg('qMsg','Напиши вопрос', false);
-    const btn = $('askBtn');
+    if (!text) return msg('qMsg', 'Напиши вопрос', false);
+    const btn = $('qSend');
     btn.disabled = true;
-    msg('qMsg','Отправляю…', true);
-    const j = await api({action:'askQuestion', anonId:getAnonId(), text:text});
+    msg('qMsg', 'Отправляю…', true);
+    const j = await api({action:'askQuestion', text:text, anon:getAnonId()});
     btn.disabled = false;
     if (j.ok){
-      $('qText').value = ''; $('qCounter').textContent = '';
-      if (j.sent === false) msg('qMsg','Вопрос сохранён, но бот не смог отправить его в Discord — проверь токен и канал', false);
-      else msg('qMsg','Вопрос отправлен! Следующий можно завтра', true);
+      $('qText').value = '';
+      msg('qMsg', 'Вопрос отправлен!', true);
+    } else if (j.saved){
+      $('qText').value = '';
+      msg('qMsg', 'Вопрос сохранён, но не доставлен: ' + (j.error || '?'), false);
     } else {
-      msg('qMsg', j.error || 'Ошибка', false);
+      msg('qMsg', 'Ошибка: ' + (j.error || '?'), false);
     }
   };
 }
@@ -573,7 +582,7 @@ function bindAdmin(){
 window.addEventListener('DOMContentLoaded', function(){
   bindAdmin();
   bindLightbox();
-  bindAsk();
+  bindQuestions();
   const m = location.hash.match(/access_token=([^&]+)/);
   if (m) checkToken(decodeURIComponent(m[1]));
   else refreshAuth();
