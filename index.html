@@ -53,6 +53,10 @@
   .spin{ width:46px; height:46px; border-radius:50%; border:4px solid var(--line); border-top-color:var(--accent); animation:sp 1s linear infinite; }
   @keyframes sp{ to{ transform:rotate(360deg); } }
 
+  /* ====== Анонимные вопросы ====== */
+  .qbox{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:24px; }
+  .qcounter{ font-size:12px; color:var(--muted); }
+
   /* ====== Фото: превью в форме и лайтбокс ====== */
   .phthumbs{ display:flex; gap:10px; flex-wrap:wrap; margin-top:4px; margin-bottom:8px; }
   .phthumbs .th{ position:relative; }
@@ -83,6 +87,19 @@
   <section>
     <h2>Посты</h2>
     <div id="postsBox"><p class="bio">Пока пусто…</p></div>
+  </section>
+
+  <section>
+    <h2>Анонимные вопросы</h2>
+    <div class="qbox">
+      <p class="bio" style="margin-bottom:10px">Спроси что угодно — анонимно. Один вопрос в день.</p>
+      <textarea id="qText" maxlength="500" placeholder="Ваш вопрос…"></textarea>
+      <div class="row">
+        <button class="btn" id="askBtn">Отправить</button>
+        <span class="qcounter" id="qCounter"></span>
+      </div>
+      <div class="msg" id="qMsg"></div>
+    </div>
   </section>
 
   <section id="adminPanel" class="admin hidden">
@@ -194,12 +211,12 @@ function iconHTML(ic){
 }
 
 // ---------- Экран загрузки ----------
-function bootDone(){
+function bootDone(ok){
   if (booted) return;
   booted = true;
   const l = $('loading');
-  l.classList.add('hide');
-  setTimeout(function(){ l.remove(); }, 500);
+  if (ok){ l.classList.add('hide'); setTimeout(function(){ l.remove(); }, 500); }
+  else { l.remove(); }
 }
 
 // ---------- Ленивая подгрузка фото ----------
@@ -277,7 +294,7 @@ async function loadData(){
       ok = true;
     }
   }catch(e){}
-  bootDone();
+  bootDone(ok);
   render();
   if (S.isAdmin) { fillProfileForm(); fillLinkEditor(); renderAdminPosts(); }
 }
@@ -365,6 +382,38 @@ function msg(id, text, ok){
   const el = $(id);
   el.textContent = text;
   el.className = 'msg ' + (ok ? 'ok' : 'err');
+}
+
+// ---------- Анонимные вопросы ----------
+function getAnonId(){
+  let id = localStorage.getItem('anonId');
+  if (!id){
+    id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2,10);
+    localStorage.setItem('anonId', id);
+  }
+  return id;
+}
+
+function bindAsk(){
+  $('qText').oninput = function(){
+    $('qCounter').textContent = (500 - $('qText').value.length) + ' симв. осталось';
+  };
+  $('askBtn').onclick = async function(){
+    const text = $('qText').value.trim();
+    if (!text) return msg('qMsg','Напиши вопрос', false);
+    const btn = $('askBtn');
+    btn.disabled = true;
+    msg('qMsg','Отправляю…', true);
+    const j = await api({action:'askQuestion', anonId:getAnonId(), text:text});
+    btn.disabled = false;
+    if (j.ok){
+      $('qText').value = ''; $('qCounter').textContent = '';
+      if (j.sent === false) msg('qMsg','Вопрос сохранён, но бот не смог отправить его в Discord — проверь токен и канал', false);
+      else msg('qMsg','Вопрос отправлен! Следующий можно завтра', true);
+    } else {
+      msg('qMsg', j.error || 'Ошибка', false);
+    }
+  };
 }
 
 // ---------- Админ: посты ----------
@@ -524,6 +573,7 @@ function bindAdmin(){
 window.addEventListener('DOMContentLoaded', function(){
   bindAdmin();
   bindLightbox();
+  bindAsk();
   const m = location.hash.match(/access_token=([^&]+)/);
   if (m) checkToken(decodeURIComponent(m[1]));
   else refreshAuth();
