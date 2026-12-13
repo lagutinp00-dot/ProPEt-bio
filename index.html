@@ -52,7 +52,6 @@
   #loading.hide{ opacity:0; pointer-events:none; transition:opacity .4s; }
   .spin{ width:46px; height:46px; border-radius:50%; border:4px solid var(--line); border-top-color:var(--accent); animation:sp 1s linear infinite; }
   @keyframes sp{ to{ transform:rotate(360deg); } }
-  .errbar{ position:fixed; left:0; right:0; bottom:0; z-index:70; background:var(--card); border-top:1px solid #f8717133; padding:10px 16px; display:flex; gap:10px; align-items:center; color:var(--muted); font-size:14px; }
 
   /* ====== Фото: превью в форме и лайтбокс ====== */
   .phthumbs{ display:flex; gap:10px; flex-wrap:wrap; margin-top:4px; margin-bottom:8px; }
@@ -67,10 +66,6 @@
 <body>
 
 <div id="loading"><div class="spin"></div><div>Загрузка…</div></div>
-<div id="errbar" class="errbar hidden">
-  <span>Не удалось загрузить данные с сервера</span>
-  <button class="btn small" id="retryBtn">Повторить</button>
-</div>
 
 <div class="topbar">
   <button id="loginBtn" class="login-btn">Войти через Discord</button>
@@ -199,12 +194,12 @@ function iconHTML(ic){
 }
 
 // ---------- Экран загрузки ----------
-function bootDone(ok){
+function bootDone(){
   if (booted) return;
   booted = true;
   const l = $('loading');
-  if (ok){ l.classList.add('hide'); setTimeout(function(){ l.remove(); }, 500); }
-  else { l.remove(); $('errbar').classList.remove('hidden'); }
+  l.classList.add('hide');
+  setTimeout(function(){ l.remove(); }, 500);
 }
 
 // ---------- Ленивая подгрузка фото ----------
@@ -282,9 +277,7 @@ async function loadData(){
       ok = true;
     }
   }catch(e){}
-  bootDone(ok);
-  if (ok) $('errbar').classList.add('hidden');
-  else $('errbar').classList.remove('hidden');
+  bootDone();
   render();
   if (S.isAdmin) { fillProfileForm(); fillLinkEditor(); renderAdminPosts(); }
 }
@@ -535,7 +528,6 @@ window.addEventListener('DOMContentLoaded', function(){
   if (m) checkToken(decodeURIComponent(m[1]));
   else refreshAuth();
   loadData();
-  $('retryBtn').onclick = function(){ loadData(); };
   $('loginBtn').onclick = function(){
     const redirect = encodeURIComponent(location.origin + location.pathname);
     location.href = 'https://discord.com/oauth2/authorize?client_id=' + CLIENT_ID +
