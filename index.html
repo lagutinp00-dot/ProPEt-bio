@@ -9,7 +9,7 @@
   *{box-sizing:border-box; margin:0; padding:0;}
   body{ background:radial-gradient(1200px 600px at 20% -10%, #1b2140 0%, var(--bg) 55%); color:var(--text); font-family:'Segoe UI', Roboto, Arial, sans-serif; min-height:100vh; }
   .wrap{ max-width:760px; margin:0 auto; padding:24px 16px 60px; }
-  .topbar{ position:fixed; top:12px; right:12px; z-index:50; }
+  .topbar{ position:fixed; top:12px; right:12px; z-index:60; }
   .login-btn{ background:linear-gradient(135deg,#5865F2,#4752c4); color:#fff; border:0; padding:10px 16px; border-radius:12px; font-weight:600; cursor:pointer; box-shadow:0 4px 20px rgba(88,101,242,.4); }
   .profile{ text-align:center; margin:50px 0 28px; }
   .avatar{ width:120px; height:120px; border-radius:50%; object-fit:cover; border:3px solid var(--accent); box-shadow:0 0 25px rgba(124,92,255,.5); }
@@ -28,16 +28,8 @@
   .post h3{ margin-bottom:8px; }
   .post .text{ white-space:pre-wrap; color:#cdd4e4; }
   .post .date{ color:var(--muted); font-size:12px; margin-top:10px; }
-  .imggrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
-  .imggrid img{ width:100%; height:120px; object-fit:cover; border-radius:8px; cursor:zoom-in; background:#1c2336; }
-  .imggrid.admgrid img{ height:60px; }
-  .imgprevrow{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
-  .thumb{ position:relative; width:70px; height:70px; border-radius:8px; overflow:hidden; border:1px solid var(--line); }
-  .thumb img{ width:100%; height:100%; object-fit:cover; }
-  .thumbx{ position:absolute; top:2px; right:4px; color:#fff; background:rgba(0,0,0,.6); border-radius:50%; width:18px; height:18px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:12px; }
-  #lightbox{ position:fixed; inset:0; background:rgba(5,7,12,.92); display:none; align-items:center; justify-content:center; z-index:100; cursor:zoom-out; }
-  #lightbox.open{ display:flex; }
-  #lightbox img{ max-width:94vw; max-height:90vh; border-radius:12px; }
+  .post-imgs{ display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin-top:12px; }
+  .post-imgs img{ width:100%; aspect-ratio:1; object-fit:cover; border-radius:10px; border:1px solid var(--line); cursor:zoom-in; background:#1c2336; }
   .admin{ background:var(--card); border:1px solid #2b3350; border-radius:16px; padding:20px; margin-top:30px; }
   .tabs{ display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; align-items:center; }
   .tab{ padding:8px 14px; border-radius:10px; background:#1c2336; border:1px solid #2b3350; cursor:pointer; color:var(--muted); font-size:14px; }
@@ -48,14 +40,38 @@
   .btn{ background:linear-gradient(135deg,var(--accent),#5a3fe0); color:#fff; border:0; padding:10px 18px; border-radius:10px; cursor:pointer; font-weight:600; }
   .btn.secondary{ background:#2a3145; }
   .btn.small{ padding:6px 10px; font-size:12px; }
+  .btn:disabled{ opacity:.5; cursor:wait; }
   .row{ display:flex; gap:8px; align-items:center; margin-bottom:10px; }
   .row input{ margin:0; flex:1; min-width:0; }
   .msg{ margin-top:10px; font-size:13px; min-height:18px; }
   .msg.ok{ color:#4ade80; } .msg.err{ color:#f87171; }
   .hidden{ display:none; }
+
+  /* ====== Экран загрузки ====== */
+  #loading{ position:fixed; inset:0; z-index:100; background:var(--bg); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; color:var(--muted); }
+  #loading.hide{ opacity:0; pointer-events:none; transition:opacity .4s; }
+  .spin{ width:46px; height:46px; border-radius:50%; border:4px solid var(--line); border-top-color:var(--accent); animation:sp 1s linear infinite; }
+  @keyframes sp{ to{ transform:rotate(360deg); } }
+  .errbar{ position:fixed; left:0; right:0; bottom:0; z-index:70; background:var(--card); border-top:1px solid #f8717133; padding:10px 16px; display:flex; gap:10px; align-items:center; color:var(--muted); font-size:14px; }
+
+  /* ====== Фото: превью в форме и лайтбокс ====== */
+  .phthumbs{ display:flex; gap:10px; flex-wrap:wrap; margin-top:4px; margin-bottom:8px; }
+  .phthumbs .th{ position:relative; }
+  .phthumbs img{ width:64px; height:64px; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
+  .phthumbs .x{ position:absolute; top:-7px; right:-7px; width:20px; height:20px; border-radius:50%; background:#f87171; color:#fff; border:0; cursor:pointer; font-size:12px; line-height:20px; padding:0; }
+  #lightbox{ position:fixed; inset:0; z-index:200; background:rgba(5,7,12,.9); display:none; align-items:center; justify-content:center; cursor:zoom-out; }
+  #lightbox.show{ display:flex; }
+  #lightbox img{ max-width:96%; max-height:96%; border-radius:12px; box-shadow:0 10px 60px rgba(0,0,0,.7); }
 </style>
 </head>
 <body>
+
+<div id="loading"><div class="spin"></div><div>Загрузка…</div></div>
+<div id="errbar" class="errbar hidden">
+  <span>Не удалось загрузить данные с сервера</span>
+  <button class="btn small" id="retryBtn">Повторить</button>
+</div>
+
 <div class="topbar">
   <button id="loginBtn" class="login-btn">Войти через Discord</button>
 </div>
@@ -90,13 +106,12 @@
       <input id="postTitle" placeholder="Заголовок поста">
       <label>Текст</label>
       <textarea id="postText" placeholder="Текст поста"></textarea>
-      <label>Фотографии (до 3 шт.)</label>
+      <div class="phthumbs" id="phThumbs"></div>
       <div class="row">
-        <button class="btn secondary small" id="imgFolderBtn">Папка</button>
-        <input type="file" id="imgFile" accept="image/*" multiple class="hidden">
+        <button class="btn secondary small" id="photoBtn">+ Фото</button>
+        <input type="file" id="photoFile" accept="image/*" multiple class="hidden">
+        <button class="btn" id="addPostBtn">Опубликовать</button>
       </div>
-      <div id="imgPreviews" class="imgprevrow"></div>
-      <button class="btn" id="addPostBtn">Опубликовать</button>
       <div class="msg" id="postMsg"></div>
       <div id="adminPosts"></div>
     </div>
@@ -129,12 +144,14 @@
   </section>
 </div>
 
+<div id="lightbox"><img id="lightboxImg" alt=""></div>
+
 <script>
 // ====== КОНСТАНТЫ (уже заполнены) ======
-const ADMIN_ID  = "1072245095832752309";   // числовой ID твоего Discord-аккаунта
-const CLIENT_ID = "1581683943735038185";    // client_id из Discord Developer Portal
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw-dVVOIAMyI5JUaCRUdalq3-h0CwZpMOSK_VT517CkF_Xt-MW7FoHNCW9w6GHN4jai/exec"; // URL веб-приложения Google Apps Script
-const WRITE_KEY  = "Immortal";    // секрет для записи через Apps Script
+const ADMIN_ID  = "1072245095832752309";
+const CLIENT_ID = "1581683943735038185";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw-dVVOIAMyI5JUaCRUdalq3-h0CwZpMOSK_VT517CkF_Xt-MW7FoHNCW9w6GHN4jai/exec";
+const WRITE_KEY = "Immortal";
 
 const DEFAULT_LINKS = [
   {label:"GitHub",   url:"https://github.com/ТВОЙ_НИК", icon:"github"},
@@ -149,7 +166,8 @@ const ICONS = {
   telegram: '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="#2AABEE"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>'
 };
 
-let S = { settings:{}, links:null, posts:[], isAdmin:false, editLinks:[], editProfile:{}, pendingImages:[] };
+let S = { settings:{}, links:null, posts:[], isAdmin:false, editLinks:[], editProfile:{}, pendingImgs:[] };
+let booted = false;
 const $ = function(id){ return document.getElementById(id); };
 
 function esc(s){
@@ -180,48 +198,50 @@ function iconHTML(ic){
   return '';
 }
 
-// ---------- Ленивая загрузка фото ----------
-const io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries){
-  entries.forEach(function(en){
-    if (en.isIntersecting){ io.unobserve(en.target); loadMedia(en.target); }
-  });
-}, {rootMargin:'300px'}) : null;
-
-function loadMedia(img){
-  if (img.dataset.loaded) return;
-  img.dataset.loaded = '1';
-  const id = img.dataset.mid;
-  if (!id) return;
-  fetch(SCRIPT_URL + '?action=getMedia&id=' + encodeURIComponent(id))
-    .then(function(r){ return r.json(); })
-    .then(function(j){ if (j.ok && j.data) img.src = j.data; })
-    .catch(function(){});
+// ---------- Экран загрузки ----------
+function bootDone(ok){
+  if (booted) return;
+  booted = true;
+  const l = $('loading');
+  if (ok){ l.classList.add('hide'); setTimeout(function(){ l.remove(); }, 500); }
+  else { l.remove(); $('errbar').classList.remove('hidden'); }
 }
 
-function initLazyImages(){
-  document.querySelectorAll('.lazyimg').forEach(function(im){
-    if (im.dataset.bound) return;
-    im.dataset.bound = '1';
-    if (io) io.observe(im); else loadMedia(im);
-  });
-}
-
-// ---------- Просмотр фото на весь экран ----------
-document.addEventListener('click', function(ev){
-  const t = ev.target;
-  if (t.classList && t.classList.contains('lazyimg') && t.src){
-    const lb = $('lightbox');
-    lb.querySelector('img').src = t.src;
-    lb.classList.add('open');
+// ---------- Ленивая подгрузка фото ----------
+let mediaIO = null;
+function initLazy(){
+  if (!('IntersectionObserver' in window)){
+    document.querySelectorAll('img[data-media]').forEach(function(el){ loadMedia(el); });
+    return;
   }
-  if (t.id === 'lightbox') t.classList.remove('open');
-});
-(function ensureLightbox(){
-  const lb = document.createElement('div');
-  lb.id = 'lightbox';
-  lb.innerHTML = '<img alt="">';
-  document.body.appendChild(lb);
-})();
+  if (!mediaIO){
+    mediaIO = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting){ mediaIO.unobserve(en.target); loadMedia(en.target); }
+      });
+    }, {rootMargin:'250px'});
+  }
+  document.querySelectorAll('img[data-media]:not([data-started])').forEach(function(el){
+    el.dataset.started = '1';
+    mediaIO.observe(el);
+  });
+}
+async function loadMedia(el){
+  const j = await api({action:'getMedia', id: el.dataset.media});
+  if (j.ok && j.data) el.src = j.data;
+  else el.style.display = 'none';
+}
+
+// ---------- Лайтбокс ----------
+function bindLightbox(){
+  document.addEventListener('click', function(e){
+    if (e.target.matches('#lightbox')){ $('lightbox').classList.remove('show'); return; }
+    if (e.target.matches('.post-imgs img, .post-imgs img *')){
+      $('lightboxImg').src = e.target.src;
+      $('lightbox').classList.add('show');
+    }
+  });
+}
 
 function render(){
   const st = S.settings || {};
@@ -240,33 +260,33 @@ function render(){
   $('postsBox').innerHTML = S.posts.length ? S.posts.map(function(p){
     let d = '';
     try{ d = new Date(p.date).toLocaleString('ru-RU'); }catch(e){ d = p.date || ''; }
-    const imgs = (p.images || []).filter(Boolean);
-    let ih = '<div class="post"><h3>' + esc(p.title) + '</h3><div class="text">' + esc(p.text) + '</div>';
-    if (imgs.length){
-      ih += '<div class="imggrid">' + imgs.map(function(id){
-        return '<img class="lazyimg" data-mid="' + esc(id) + '" alt="фото">';
-      }).join('') + '</div>';
-    }
-    ih += '<div class="date">' + esc(d) + '</div></div>';
-    return ih;
+    const imgs = (p.imgs && p.imgs.length)
+      ? '<div class="post-imgs">' + p.imgs.map(function(mid){ return '<img data-media="' + esc(mid) + '" alt="">'; }).join('') + '</div>'
+      : '';
+    return '<div class="post"><h3>' + esc(p.title) + '</h3><div class="text">' + esc(p.text) +
+           '</div>' + imgs + '<div class="date">' + esc(d) + '</div></div>';
   }).join('') : '<p class="bio">Пока пусто…</p>';
 
-  initLazyImages();
-  if (S.isAdmin) renderAdminPosts();
+  initLazy();
 }
 
 async function loadData(){
+  let ok = false;
   try{
     const r = await fetch(SCRIPT_URL + '?action=getData');
     const j = await r.json();
     if (j.ok){
       S.settings = j.settings || {};
       S.links = (j.links || []).filter(function(l){ return l.label && l.url; });
-      S.posts = (j.posts || []).map(function(p){ return {id:p.id, title:p.title, text:p.text, date:p.date, images:p.images || []}; });
+      S.posts = (j.posts || []).map(function(p){ return {id:p.id, title:p.title, text:p.text, date:p.date, imgs:p.imgs || []}; });
+      ok = true;
     }
   }catch(e){}
+  bootDone(ok);
+  if (ok) $('errbar').classList.add('hidden');
+  else $('errbar').classList.remove('hidden');
   render();
-  if (S.isAdmin) { fillProfileForm(); fillLinkEditor(); }
+  if (S.isAdmin) { fillProfileForm(); fillLinkEditor(); renderAdminPosts(); }
 }
 
 // ---------- Discord OAuth ----------
@@ -287,6 +307,7 @@ async function checkToken(token){
   refreshAuth();
 }
 
+// ---------- Сжатие картинок ----------
 function compressImage(file, maxSide, cb){
   const reader = new FileReader();
   reader.onload = function(e){
@@ -299,7 +320,8 @@ function compressImage(file, maxSide, cb){
       c.width = w; c.height = h;
       c.getContext('2d').drawImage(img, 0, 0, w, h);
       let out = c.toDataURL('image/png');
-      if (out.length > 42000) out = c.toDataURL('image/jpeg', 0.85);
+      if (out.length > 45000) out = c.toDataURL('image/jpeg', 0.85);
+      if (out.length > 45000) out = c.toDataURL('image/jpeg', 0.7);
       cb(out);
     };
     img.src = e.target.result;
@@ -307,8 +329,8 @@ function compressImage(file, maxSide, cb){
   reader.readAsDataURL(file);
 }
 
-// Сжатие фото постов: качество и размер высокие, лимит считается по листу media
-function compressLarge(file, cb){
+// Фото поста: до 1600 px, качество 0.9; если выходит больше лимита — плавно снижаем
+function compressPostImage(file, cb){
   const reader = new FileReader();
   reader.onload = function(e){
     const img = new Image();
@@ -319,13 +341,31 @@ function compressLarge(file, cb){
       const c = document.createElement('canvas');
       c.width = w; c.height = h;
       c.getContext('2d').drawImage(img, 0, 0, w, h);
-      let q = 0.9, out = c.toDataURL('image/jpeg', q);
-      while (out.length > 1600000 && q > 0.55){ q -= 0.1; out = c.toDataURL('image/jpeg', q); }
+      let out = c.toDataURL('image/jpeg', 0.9);
+      const qs = [0.85, 0.75, 0.65, 0.5];
+      let qi = 0;
+      while (out.length > 1700000 && qi < qs.length){ out = c.toDataURL('image/jpeg', qs[qi]); qi++; }
       cb(out);
     };
     img.src = e.target.result;
   };
   reader.readAsDataURL(file);
+}
+
+function renderPhThumbs(){
+  const box = $('phThumbs');
+  box.innerHTML = '';
+  S.pendingImgs.forEach(function(u, i){
+    const th = document.createElement('div');
+    th.className = 'th';
+    const im = document.createElement('img');
+    im.src = u;
+    const x = document.createElement('button');
+    x.className = 'x'; x.textContent = '×';
+    x.onclick = function(){ S.pendingImgs.splice(i,1); renderPhThumbs(); };
+    th.appendChild(im); th.appendChild(x);
+    box.appendChild(th);
+  });
 }
 
 function msg(id, text, ok){
@@ -344,17 +384,11 @@ function renderAdminPosts(){
     const h = document.createElement('h3');
     h.textContent = p.title;
     d.appendChild(h);
-    const imgs = (p.images || []).filter(Boolean);
-    if (imgs.length){
-      const g = document.createElement('div');
-      g.className = 'imggrid admgrid';
-      imgs.forEach(function(id){
-        const im = document.createElement('img');
-        im.className = 'lazyimg';
-        im.dataset.mid = id;
-        g.appendChild(im);
-      });
-      d.appendChild(g);
+    if (p.imgs && p.imgs.length){
+      const im = document.createElement('div');
+      im.className = 'bio';
+      im.textContent = 'Фото: ' + p.imgs.length;
+      d.appendChild(im);
     }
     const b = document.createElement('button');
     b.className = 'btn secondary small';
@@ -365,25 +399,6 @@ function renderAdminPosts(){
     };
     d.appendChild(b);
     box.appendChild(d);
-  });
-  initLazyImages();
-}
-
-// ---------- Выбор фото для поста ----------
-function renderPending(){
-  const box = $('imgPreviews');
-  box.innerHTML = '';
-  S.pendingImages.forEach(function(f, i){
-    const w = document.createElement('span');
-    w.className = 'thumb';
-    const im = document.createElement('img');
-    im.src = URL.createObjectURL(f);
-    const x = document.createElement('span');
-    x.className = 'thumbx';
-    x.textContent = '×';
-    x.onclick = function(){ S.pendingImages.splice(i,1); renderPending(); };
-    w.appendChild(im); w.appendChild(x);
-    box.appendChild(w);
   });
 }
 
@@ -446,15 +461,22 @@ function bindAdmin(){
     msg('pingMsg', j.ok ? 'Связь с бэкендом есть (ключ при этой проверке не сверяется)' : ('Бэкенд недоступен: ' + (j.error || '?')), j.ok);
   };
 
-  $('logoutBtn').onclick = function(){ sessionStorage.removeItem('isAdmin'); S.editProfile = {}; S.editLinks = []; refreshAuth(); };
+  $('logoutBtn').onclick = function(){ sessionStorage.removeItem('isAdmin'); S.editProfile = null; S.editLinks = []; refreshAuth(); };
 
-  $('imgFolderBtn').onclick = function(){ $('imgFile').click(); };
-  $('imgFile').onchange = function(e){
-    const fs = Array.prototype.slice.call(e.target.files || []);
-    const free = 3 - S.pendingImages.length;
-    if (free > 0) S.pendingImages = S.pendingImages.concat(fs.slice(0, free));
+  // Фото в посте
+  $('photoBtn').onclick = function(){ $('photoFile').click(); };
+  $('photoFile').onchange = function(e){
+    const files = Array.from(e.target.files || []);
+    files.forEach(function(f){
+      if (S.pendingImgs.length >= 3) return;
+      msg('postMsg','Обрабатываю фото…', true);
+      compressPostImage(f, function(u){
+        S.pendingImgs.push(u);
+        renderPhThumbs();
+        msg('postMsg','Фото добавлено (' + S.pendingImgs.length + '/3) — жми «Опубликовать»', true);
+      });
+    });
     e.target.value = '';
-    renderPending();
   };
 
   $('addPostBtn').onclick = async function(){
@@ -462,19 +484,13 @@ function bindAdmin(){
     if (!title || !text) return msg('postMsg','Заполни заголовок и текст', false);
     const btn = $('addPostBtn');
     btn.disabled = true;
-    const images = [];
-    for (let i = 0; i < S.pendingImages.length; i++){
-      msg('postMsg','Загрузка фото ' + (i+1) + '/' + S.pendingImages.length + '…', true);
-      const u = await new Promise(function(res){ compressLarge(S.pendingImages[i], res); });
-      images.push(u);
-    }
-    msg('postMsg','Публикую…', true);
-    const j = await api({action:'addPost', key:WRITE_KEY, title:title, text:text, images:images});
+    msg('postMsg', S.pendingImgs.length ? ('Публикую (' + S.pendingImgs.length + ' фото)…') : 'Публикую…', true);
+    const j = await api({action:'addPost', key:WRITE_KEY, title:title, text:text, imgs:S.pendingImgs});
     btn.disabled = false;
     msg('postMsg', j.ok ? 'Опубликовано!' : ('Ошибка: ' + (j.error || '?')), j.ok);
     if (j.ok){
       $('postTitle').value = ''; $('postText').value = '';
-      S.pendingImages = []; renderPending();
+      S.pendingImgs = []; renderPhThumbs();
       loadData();
     }
   };
@@ -514,10 +530,12 @@ function bindAdmin(){
 
 window.addEventListener('DOMContentLoaded', function(){
   bindAdmin();
+  bindLightbox();
   const m = location.hash.match(/access_token=([^&]+)/);
   if (m) checkToken(decodeURIComponent(m[1]));
   else refreshAuth();
   loadData();
+  $('retryBtn').onclick = function(){ loadData(); };
   $('loginBtn').onclick = function(){
     const redirect = encodeURIComponent(location.origin + location.pathname);
     location.href = 'https://discord.com/oauth2/authorize?client_id=' + CLIENT_ID +
