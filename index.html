@@ -42,7 +42,16 @@
   .row input{ margin:0; flex:1; min-width:0; }
   .msg{ margin-top:10px; font-size:13px; min-height:18px; }
   .msg.ok{ color:#4ade80; } .msg.err{ color:#f87171; }
-  .hidden{ display:none; }
+  
+.post-imgs{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.post-img{ width:110px; height:110px; object-fit:cover; border-radius:10px; border:1px solid var(--line); cursor:pointer; transition:.2s; }
+.post-img:hover{ border-color:var(--accent); transform:scale(1.04); }
+.photo-prevs{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+.photo-prevs .thumb{ position:relative; }
+.photo-prevs img{ width:60px; height:60px; object-fit:cover; border-radius:8px; border:1px solid var(--line); }
+.photo-prevs .rm{ position:absolute; top:-7px; right:-7px; width:20px; height:20px; border-radius:50%; border:0; background:#f87171; color:#fff; cursor:pointer; font-size:12px; line-height:20px; padding:0; }
+.hidden{ display:none; }
+
 </style>
 </head>
 <body>
@@ -80,6 +89,12 @@
       <input id="postTitle" placeholder="Заголовок поста">
       <label>Текст</label>
       <textarea id="postText" placeholder="Текст поста"></textarea>
+      <label>Фотографии (до 3 шт.)</label>
+      <div class="row">
+        <button class="btn secondary small" id="photoFileBtn">Папка</button>
+        <input type="file" id="photoFile" accept="image/*" multiple class="hidden">
+      </div>
+      <div id="photoPrev" class="photo-prevs"></div>
       <button class="btn" id="addPostBtn">Опубликовать</button>
       <div class="msg" id="postMsg"></div>
       <div id="adminPosts"></div>
@@ -133,7 +148,7 @@ const ICONS = {
   telegram: '<svg viewBox="0 0 24 24" width="100%" height="100%" fill="#2AABEE"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>'
 };
 
-let S = { settings:{}, links:null, posts:[], isAdmin:false, editLinks:[], editProfile:{} };
+let S = { settings:{}, links:null, posts:[], isAdmin:false, editLinks:[], editProfile:{}, pendingPhotos:[] };
 const $ = function(id){ return document.getElementById(id); };
 
 function esc(s){
@@ -181,8 +196,13 @@ function render(){
   $('postsBox').innerHTML = S.posts.length ? S.posts.map(function(p){
     let d = '';
     try{ d = new Date(p.date).toLocaleString('ru-RU'); }catch(e){ d = p.date || ''; }
+    const imgs = [p.img1, p.img2, p.img3].filter(function(x){ return x; });
+    let imgHtml = '';
+    if (imgs.length){
+      imgHtml = '<div class="post-imgs">' + imgs.map(function(src){ return '<img class="post-img" src="' + src + '">'; }).join('') + '</div>';
+    }
     return '<div class="post"><h3>' + esc(p.title) + '</h3><div class="text">' + esc(p.text) +
-           '</div><div class="date">' + esc(d) + '</div></div>';
+           '</div>' + imgHtml + '<div class="date">' + esc(d) + '</div></div>';
   }).join('') : '<p class="bio">Пока пусто…</p>';
 }
 
@@ -193,7 +213,7 @@ async function loadData(){
     if (j.ok){
       S.settings = j.settings || {};
       S.links = (j.links || []).filter(function(l){ return l.label && l.url; });
-      S.posts = (j.posts || []).map(function(p){ return {id:p.id, title:p.title, text:p.text, date:p.date}; });
+      S.posts = (j.posts || []).map(function(p){ return {id:p.id, title:p.title, text:p.text, date:p.date, img1:p.img1, img2:p.img2, img3:p.img3}; });
     }
   }catch(e){}
   render();
@@ -238,6 +258,53 @@ function compressImage(file, maxSide, cb){
   reader.readAsDataURL(file);
 }
 
+function compressPhoto(file, cb){
+  const reader = new FileReader();
+  reader.onload = function(e){
+    const img = new Image();
+    img.onload = function(){
+      let w = img.width, h = img.height;
+      const c = document.createElement('canvas');
+      let q = 0.85, maxSide = 900;
+      let out = '';
+      for (let i = 0; i < 10; i++){
+        const k = Math.min(1, maxSide / Math.max(w, h));
+        c.width = Math.max(1, Math.round(w * k));
+        c.height = Math.max(1, Math.round(h * k));
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        out = c.toDataURL('image/jpeg', q);
+        if (out.length <= 44000) break;
+        if (q > 0.4) q -= 0.15;
+        else maxSide = Math.round(maxSide * 0.8);
+      }
+      cb(out);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderPhotoPrev(){
+  const box = $('photoPrev');
+  box.innerHTML = '';
+  S.pendingPhotos.forEach(function(u, i){
+    const d = document.createElement('span');
+    d.className = 'thumb';
+    const im = document.createElement('img');
+    im.src = u;
+    const b = document.createElement('button');
+    b.className = 'rm';
+    b.textContent = '×';
+    b.onclick = function(){ S.pendingPhotos.splice(i, 1); renderPhotoPrev(); };
+    d.appendChild(im);
+    d.appendChild(b);
+    box.appendChild(d);
+  });
+}
+
 function msg(id, text, ok){
   const el = $(id);
   el.textContent = text;
@@ -254,6 +321,18 @@ function renderAdminPosts(){
     const h = document.createElement('h3');
     h.textContent = p.title;
     d.appendChild(h);
+    const imgs = [p.img1, p.img2, p.img3].filter(function(x){ return x; });
+    if (imgs.length){
+      const iw = document.createElement('div');
+      iw.className = 'post-imgs';
+      imgs.forEach(function(src){
+        const im = document.createElement('img');
+        im.className = 'post-img';
+        im.src = src;
+        iw.appendChild(im);
+      });
+      d.appendChild(iw);
+    }
     const b = document.createElement('button');
     b.className = 'btn secondary small';
     b.textContent = 'Удалить';
@@ -330,9 +409,17 @@ function bindAdmin(){
   $('addPostBtn').onclick = async function(){
     const title = $('postTitle').value.trim(), text = $('postText').value.trim();
     if (!title || !text) return msg('postMsg','Заполни заголовок и текст', false);
-    const j = await api({action:'addPost', key:WRITE_KEY, title:title, text:text});
+    const payload = {action:'addPost', key:WRITE_KEY, title:title, text:text, img1:'', img2:'', img3:''};
+    S.pendingPhotos.slice(0, 3).forEach(function(u, i){ payload['img' + (i + 1)] = u; });
+    const j = await api(payload);
     msg('postMsg', j.ok ? 'Опубликовано!' : ('Ошибка: ' + (j.error || '?')), j.ok);
-    if (j.ok){ $('postTitle').value = ''; $('postText').value = ''; loadData(); }
+    if (j.ok){
+      $('postTitle').value = '';
+      $('postText').value = '';
+      S.pendingPhotos = [];
+      renderPhotoPrev();
+      loadData();
+    }
   };
 
   $('addLinkBtn').onclick = function(){ S.editLinks.push({label:'',url:'',icon:''}); fillLinkEditor(); };
@@ -359,6 +446,18 @@ function bindAdmin(){
     if (v){ S.editProfile.avatar = v; $('avatarPrev').innerHTML = iconHTML(v); }
   };
 
+  $('photoFileBtn').onclick = function(){ $('photoFile').click(); };
+  $('photoFile').onchange = function(e){
+    const files = Array.prototype.slice.call(e.target.files || []);
+    e.target.value = '';
+    files.forEach(function(f){
+      if (S.pendingPhotos.length >= 3) return;
+      compressPhoto(f, function(u){
+        if (S.pendingPhotos.length < 3){ S.pendingPhotos.push(u); renderPhotoPrev(); }
+      });
+    });
+  };
+
   $('saveProfileBtn').onclick = async function(){
     S.editProfile.name = $('profName').value;
     S.editProfile.bio = $('profBio').value;
@@ -374,6 +473,9 @@ window.addEventListener('DOMContentLoaded', function(){
   if (m) checkToken(decodeURIComponent(m[1]));
   else refreshAuth();
   loadData();
+  $('postsBox').addEventListener('click', function(e){
+    if (e.target && e.target.classList && e.target.classList.contains('post-img')) window.open(e.target.src, '_blank');
+  });
   $('loginBtn').onclick = function(){
     const redirect = encodeURIComponent(location.origin + location.pathname);
     location.href = 'https://discord.com/oauth2/authorize?client_id=' + CLIENT_ID +
